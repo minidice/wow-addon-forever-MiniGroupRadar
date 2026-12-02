@@ -72,12 +72,337 @@ end
 -- ---------------------------------------------------------------------------
 -- Layout: stack sections top to bottom and size the frame to fit
 -- ---------------------------------------------------------------------------
-local function Place(widget, x, y)
+local function Place(widget, x, y, parent)
   widget:ClearAllPoints()
-  widget:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
+  widget:SetPoint("TOPLEFT", parent or frame, "TOPLEFT", x, y)
 end
 
-local function Layout()
+local Layout
+
+-- ---------------------------------------------------------------------------
+-- Room section. Talks to rooms only through ns.Room (Room.lua, a later plan):
+--   MAX, List(), Members(code), Create(), Join(text), Leave(code), Rename(code, name),
+--   SetHide(code, bool), Invite(code), Pretty(code)
+-- ---------------------------------------------------------------------------
+local ROW_H, MEMBER_H, BTN_H = 20, 16, 22
+local DOT = {
+  on = "Interface\\FriendsFrame\\StatusIcon-Online",
+  joining = "Interface\\FriendsFrame\\StatusIcon-Away",
+  fail = "Interface\\FriendsFrame\\StatusIcon-DnD",
+}
+local INNER = W - 2 * PAD
+
+UI.roomRows = {}
+UI.openCode = nil
+UI.detailMode = nil   -- nil | "copy" | "rename"
+
+local function SetStatus(text)
+  UI.statusText = text
+end
+
+local function OpenRoom()
+  if not (UI.openCode and ns.Room) then return end
+  for _, r in ipairs(ns.Room.List()) do
+    if r.code == UI.openCode then return r end
+  end
+end
+
+local function SetMode(mode)
+  UI.detailMode = mode
+  Layout()
+end
+
+local function JoinTyped()
+  local Room = ns.Room
+  if not Room then return end
+  local text = strtrim(UI.codeEdit:GetText() or "")
+  if text == "" then return end
+  local code, err = Room.Join(text)
+  if code then
+    UI.codeEdit:SetText("")
+    UI.codeEdit:ClearFocus()
+    SetStatus(nil)
+  else
+    SetStatus(err)
+  end
+  Layout()
+end
+
+local function Button(parent, text, width)
+  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  b:SetSize(width, BTN_H)
+  b:SetText(text)
+  return b
+end
+
+local function EditBox(parent, width)
+  local e = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+  e:SetSize(width, BTN_H - 2)
+  e:SetAutoFocus(false)
+  e:SetFontObject(GameFontHighlightSmall)
+  return e
+end
+
+local function Row(i)
+  local r = UI.roomRows[i]
+  if r then return r end
+  r = CreateFrame("Button", nil, frame)
+  r:SetSize(INNER, ROW_H)
+  r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  r.dot = r:CreateTexture(nil, "ARTWORK")
+  r.dot:SetSize(14, 14)
+  r.dot:SetPoint("LEFT", r, "LEFT", 0, 0)
+  r.count = Font(r)
+  r.count:SetPoint("RIGHT", r, "RIGHT", -2, 0)
+  r.name = Font(r, "GameFontHighlight")
+  r.name:SetPoint("LEFT", r.dot, "RIGHT", 4, 0)
+  r.name:SetWidth(INNER - 50)
+  r.name:SetJustifyH("LEFT")
+  r.name:SetWordWrap(false)
+  r:SetScript("OnClick", function(self)
+    UI.openCode = (UI.openCode ~= self.code) and self.code or nil
+    UI.detailMode = nil
+    Layout()
+  end)
+  UI.roomRows[i] = r
+  return r
+end
+
+local function MemberLine(i)
+  local d = UI.detail
+  local m = d.members[i]
+  if m then return m end
+  m = CreateFrame("Frame", nil, d)
+  m:SetSize(INNER - 12, MEMBER_H)
+  m.name = Font(m)
+  m.name:SetPoint("LEFT", m, "LEFT", 0, 0)
+  m.name:SetJustifyH("LEFT")
+  m.where = Font(m, "GameFontDisableSmall")
+  m.where:SetPoint("RIGHT", m, "RIGHT", 0, 0)
+  m.where:SetJustifyH("RIGHT")
+  d.members[i] = m
+  return m
+end
+
+local function CreateDetail()
+  local d = CreateFrame("Frame", nil, frame)
+  d:SetWidth(INNER - 12)
+  d.members = {}
+  local half = (INNER - 12 - 4) / 2
+  d.inviteBtn = Button(d, L.roomInvite, half)
+  d.copyBtn = Button(d, L.roomCopy, half)
+  d.renameBtn = Button(d, L.roomRename, half)
+  d.leaveBtn = Button(d, L.roomLeave, half)
+  d.copyEdit = EditBox(d, half + 10)
+  d.copyHint = Font(d, "GameFontDisableSmall")
+  d.copyHint:SetText(L.roomCopyHint)
+  d.renameEdit = EditBox(d, INNER - 20)
+  d.renameEdit:SetMaxLetters(24)
+  d.hideCheck = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
+  d.hideCheck:SetSize(22, 22)
+  d.hideLabel = Font(d)
+  d.hideLabel:SetText(L.roomHide)
+  d.hideLabel:SetPoint("LEFT", d.hideCheck, "RIGHT", 2, 1)
+
+  d.inviteBtn:SetScript("OnClick", function() if ns.Room and UI.openCode then ns.Room.Invite(UI.openCode) end end)
+  d.leaveBtn:SetScript("OnClick", function()
+    if ns.Room and UI.openCode then ns.Room.Leave(UI.openCode) end
+    UI.openCode, UI.detailMode = nil, nil
+    Layout()
+  end)
+  d.hideCheck:SetScript("OnClick", function(self)
+    if ns.Room and UI.openCode then ns.Room.SetHide(UI.openCode, self:GetChecked() and true or false) end
+  end)
+
+  d.copyBtn:SetScript("OnClick", function()
+    SetMode("copy")
+    d.copyEdit:SetText(ns.Room.Pretty(UI.openCode))
+    d.copyEdit:SetFocus()
+    d.copyEdit:HighlightText()
+  end)
+  local function EndCopy() if UI.detailMode == "copy" then SetMode(nil) end end
+  d.copyEdit:SetScript("OnEscapePressed", EndCopy)
+  d.copyEdit:SetScript("OnEnterPressed", EndCopy)
+  d.copyEdit:SetScript("OnEditFocusLost", EndCopy)
+  d.copyEdit:SetScript("OnTextChanged", function(self, userInput)
+    if userInput and UI.openCode then   -- read only: put the code back
+      self:SetText(ns.Room.Pretty(UI.openCode))
+      self:HighlightText()
+    end
+  end)
+
+  d.renameBtn:SetScript("OnClick", function()
+    local r = OpenRoom()
+    SetMode("rename")
+    d.renameEdit:SetText(r and r.name or "")
+    d.renameEdit:SetFocus()
+    d.renameEdit:HighlightText()
+  end)
+  local function EndRename() if UI.detailMode == "rename" then SetMode(nil) end end
+  d.renameEdit:SetScript("OnEscapePressed", EndRename)
+  d.renameEdit:SetScript("OnEditFocusLost", EndRename)
+  d.renameEdit:SetScript("OnEnterPressed", function(self)
+    local name = strtrim(self:GetText() or "")
+    if name ~= "" and ns.Room and UI.openCode then ns.Room.Rename(UI.openCode, name) end
+    EndRename()
+  end)
+
+  d:Hide()
+  UI.detail = d
+end
+
+-- Lays out the open room's details inside UI.detail; returns its height.
+local function LayoutDetail(room)
+  local d = UI.detail
+  local y = -2
+  local list = ns.Room.Members(room.code) or {}
+  for i, m in ipairs(list) do
+    local line = MemberLine(i)
+    line.name:SetText(m.name)
+    local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class or ""]
+    if c then line.name:SetTextColor(c.r, c.g, c.b) else line.name:SetTextColor(1, 1, 1) end
+    if m.state == "instance" then
+      line.where:SetText(L.memberInstance)
+    elseif m.state == "hidden" then
+      line.where:SetText(L.memberHidden)
+    else
+      line.where:SetText(m.zone or "")
+    end
+    Place(line, 0, y, d)
+    line:Show()
+    y = y - MEMBER_H
+  end
+  for i = #list + 1, #d.members do d.members[i]:Hide() end
+  y = y - 4
+
+  local half = (INNER - 12 - 4) / 2
+  local copying, renaming = UI.detailMode == "copy", UI.detailMode == "rename"
+  d.inviteBtn:SetShown(not copying)
+  d.copyBtn:SetShown(not copying)
+  d.copyEdit:SetShown(copying)
+  d.copyHint:SetShown(copying)
+  if copying then
+    Place(d.copyEdit, 6, y, d)
+    d.copyHint:ClearAllPoints()
+    d.copyHint:SetPoint("LEFT", d.copyEdit, "RIGHT", 4, 0)
+  else
+    Place(d.inviteBtn, 0, y, d)
+    Place(d.copyBtn, half + 4, y, d)
+  end
+  y = y - BTN_H - 2
+
+  d.renameBtn:SetShown(not renaming)
+  d.leaveBtn:SetShown(not renaming)
+  d.renameEdit:SetShown(renaming)
+  if renaming then
+    Place(d.renameEdit, 6, y, d)
+  else
+    Place(d.renameBtn, 0, y, d)
+    Place(d.leaveBtn, half + 4, y, d)
+  end
+  y = y - BTN_H - 2
+
+  d.hideCheck:SetChecked(room.hide and true or false)
+  Place(d.hideCheck, -2, y, d)
+  y = y - 22
+
+  d:SetHeight(-y)
+  return -y
+end
+
+local function HideRoomWidgets()
+  for _, w in ipairs({ UI.createBtn, UI.codeLabel, UI.codeEdit, UI.joinBtn, UI.status, UI.detail }) do w:Hide() end
+  for _, r in ipairs(UI.roomRows) do r:Hide() end
+end
+
+local function LayoutRooms(y)
+  local Room = ns.Room
+  local why = Core.Blocked("rooms")
+  UI.roomsBlocked:SetShown(why and true or false)
+  if why then
+    HideRoomWidgets()
+    UI.roomsBlocked:SetText(L.blocked:format(why))
+    Place(UI.roomsBlocked, PAD, y)
+    return y - UI.roomsBlocked:GetStringHeight() - 6
+  end
+  if not Room then
+    HideRoomWidgets()
+    return y
+  end
+
+  local list = Room.List() or {}
+  if UI.openCode then
+    local found
+    for _, r in ipairs(list) do if r.code == UI.openCode then found = true end end
+    if not found then UI.openCode, UI.detailMode = nil, nil end
+  end
+
+  -- create / join (hidden when the room limit is reached)
+  local room = #list < (Room.MAX or 5)
+  for _, w in ipairs({ UI.createBtn, UI.codeLabel, UI.codeEdit, UI.joinBtn }) do w:SetShown(room) end
+  if room then
+    Place(UI.createBtn, PAD, y)
+    y = y - BTN_H - 4
+    Place(UI.codeLabel, PAD, y - 5)
+    UI.codeEdit:ClearAllPoints()
+    UI.codeEdit:SetPoint("LEFT", UI.codeLabel, "RIGHT", 8, 0)
+    Place(UI.joinBtn, W - PAD - 56, y)
+    y = y - BTN_H - 4
+  end
+  UI.status:SetShown(UI.statusText ~= nil)
+  if UI.statusText then
+    UI.status:SetText(UI.statusText)
+    Place(UI.status, PAD, y)
+    y = y - UI.status:GetStringHeight() - 4
+  end
+
+  -- joined rooms; the open one shows its details right below its row
+  UI.detail:Hide()
+  for i, r in ipairs(list) do
+    local row = Row(i)
+    row.code = r.code
+    row.dot:SetTexture(DOT[r.state] or DOT.fail)
+    row.name:SetText(r.name)
+    row.count:SetText(tostring(r.count or 0))
+    Place(row, PAD, y)
+    row:Show()
+    y = y - ROW_H
+    if r.code == UI.openCode then
+      local h = LayoutDetail(r)
+      Place(UI.detail, PAD + 12, y)
+      UI.detail:Show()
+      y = y - h - 4
+    end
+  end
+  for i = #list + 1, #UI.roomRows do UI.roomRows[i]:Hide() end
+  return y - 2
+end
+
+local function CreateRoomWidgets()
+  UI.roomsBlocked = Font(frame, "GameFontDisableSmall")
+  UI.roomsBlocked:SetJustifyH("LEFT")
+  UI.roomsBlocked:SetWidth(INNER)
+  UI.createBtn = Button(frame, "+ " .. L.roomCreate, INNER)
+  UI.createBtn:SetScript("OnClick", function()
+    local code, err = ns.Room.Create()
+    SetStatus(err)
+    if code then UI.openCode, UI.detailMode = code, nil end
+    Layout()
+  end)
+  UI.codeLabel = Font(frame)
+  UI.codeLabel:SetText(L.roomCodeHint)
+  UI.codeEdit = EditBox(frame, INNER - 56 - 8 - 60)
+  UI.codeEdit:SetScript("OnEnterPressed", JoinTyped)
+  UI.codeEdit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  UI.joinBtn = Button(frame, L.roomJoin, 56)
+  UI.joinBtn:SetScript("OnClick", JoinTyped)
+  UI.status = Font(frame, "GameFontRedSmall")
+  UI.status:SetJustifyH("LEFT")
+  UI.status:SetWidth(INNER)
+  CreateDetail()
+end
+
+function Layout()
   local y = -30   -- below the title
 
   -- first-login notice
@@ -87,6 +412,8 @@ local function Layout()
     Place(UI.notice, PAD, y)
     y = y - UI.notice:GetStringHeight() - 8
   end
+
+  y = LayoutRooms(y)
 
   -- settings
   UI.divider:ClearAllPoints()
@@ -161,6 +488,8 @@ local function Create()
   UI.notice:SetJustifyH("LEFT")
   UI.notice:SetWidth(W - 2 * PAD)
   UI.notice:SetWordWrap(true)
+
+  CreateRoomWidgets()
 
   UI.divider = frame:CreateTexture(nil, "ARTWORK")
   UI.divider:SetColorTexture(1, 1, 1, 0.15)

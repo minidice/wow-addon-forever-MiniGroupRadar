@@ -1,0 +1,172 @@
+dofile("tests/harness.lua")
+
+-- A fake ns.Room with the interface the Room plan will implement.
+local calls, rooms, members
+local function FakeRoom()
+  calls = {}
+  local R = { MAX = 5 }
+  local function Rec(name, ...) calls[#calls + 1] = { name, ... } end
+  R.List = function() Rec("List"); return rooms end
+  R.Members = function(code) return members[code] or {} end
+  R.Create = function() Rec("Create"); return "NEWC" end
+  R.Join = function(text)
+    Rec("Join", text)
+    if text == "bad" then return nil, "잘못된 코드" end
+    return "ABCD"
+  end
+  R.Leave = function(code)
+    Rec("Leave", code)
+    for i, r in ipairs(rooms) do if r.code == code then table.remove(rooms, i) break end end
+  end
+  R.Rename = function(code, name) Rec("Rename", code, name) end
+  R.SetHide = function(code, v) Rec("SetHide", code, v) end
+  R.Invite = function(code) Rec("Invite", code) end
+  R.Pretty = function(code) return "PRETTY-" .. code end
+  return R
+end
+local function Called(name)
+  for _, c in ipairs(calls) do if c[1] == name then return c end end
+end
+local function Count(name)
+  local n = 0
+  for _, c in ipairs(calls) do if c[1] == name then n = n + 1 end end
+  return n
+end
+local function Room(code, name, state, count, hide)
+  return { code = code, name = name, state = state or "on", count = count or 1, hide = hide }
+end
+
+local function Fresh(withRoom)
+  MiniGuildRadarCharDB = { welcomed = true }
+  local ns = H.Load(H.ALL, { Room = withRoom and FakeRoom() or nil })
+  return ns, ns.UI, ns.Core, ns.L
+end
+
+-- no Room module yet: the window still works and shows no room widgets
+rooms, members = {}, {}
+local ns, UI, C, L = Fresh(false)
+UI.Open(); UI.Refresh(); UI.Close(); UI.Open({ expanded = true })
+H.check("no_room_module_is_safe", UI.frame:IsShown() and not UI.createBtn:IsShown() and not UI.codeEdit:IsShown()
+  and not UI.roomsBlocked:IsShown())
+
+-- rows follow Room.List()
+rooms = { Room("AAAA", "우리방", "on", 3), Room("BBBB", "레이드팟", "joining", 5), Room("CCCC", "옛방", "fail", 0) }
+members = {
+  AAAA = {
+    { name = "가나", class = "HUNTER", zone = "엘윈 숲", state = "ok" },
+    { name = "다라", class = "MAGE", state = "instance" },
+    { name = "마바", class = "WARRIOR", state = "hidden" },
+  },
+  BBBB = { { name = "사아", class = "MAGE", zone = "서부 몰락지대", state = "ok" } },
+}
+ns, UI, C, L = Fresh(true)
+UI.Open()
+local rows = UI.roomRows
+H.check("rows_match_list", rows[1]:IsShown() and rows[2]:IsShown() and rows[3]:IsShown()
+  and rows[1].name:GetText() == "우리방" and rows[2].name:GetText() == "레이드팟"
+  and rows[1].count:GetText() == "3" and rows[2].count:GetText() == "5" and rows[1].code == "AAAA")
+H.check("row_dots_differ", rows[1].dot:GetTexture() ~= rows[2].dot:GetTexture()
+  and rows[2].dot:GetTexture() ~= rows[3].dot:GetTexture() and rows[1].dot:GetTexture() ~= rows[3].dot:GetTexture())
+H.check("create_row_shown", UI.createBtn:IsShown() and UI.codeEdit:IsShown() and UI.joinBtn:IsShown())
+H.check("rooms_above_settings", select(5, rows[3]:GetPoint()) > select(5, UI.settingsToggle:GetPoint()))
+
+-- fewer rooms later: extra rows hide
+table.remove(rooms, 3)
+UI.Refresh()
+H.check("extra_rows_hidden", rows[2]:IsShown() and not (rows[3] and rows[3]:IsShown()))
+
+-- five rooms: create/join row hides
+rooms = { Room("A1", "1"), Room("A2", "2"), Room("A3", "3"), Room("A4", "4"), Room("A5", "5") }
+UI.Refresh()
+H.check("full_hides_create_row", not UI.createBtn:IsShown() and not UI.codeEdit:IsShown() and not UI.joinBtn:IsShown())
+table.remove(rooms, 5)
+UI.Refresh()
+H.check("four_shows_create_row", UI.createBtn:IsShown() and UI.codeEdit:IsShown())
+
+-- create / join
+H.Click(UI.createBtn)
+H.check("create_calls_room", Called("Create") ~= nil)
+UI.codeEdit:SetText("   ")
+UI.codeEdit._scripts.OnEnterPressed(UI.codeEdit)
+H.check("join_ignores_empty", Called("Join") == nil)
+UI.codeEdit:SetText(" ab-cd ")
+H.Click(UI.joinBtn)
+local j = Called("Join")
+H.check("join_trims", j ~= nil and j[2] == "ab-cd")
+H.check("join_success_clears", UI.codeEdit:GetText() == "")
+UI.codeEdit:SetText("bad")
+UI.codeEdit._scripts.OnEnterPressed(UI.codeEdit)
+H.check("join_error_keeps_text", UI.status:IsShown() and UI.status:GetText() == "잘못된 코드"
+  and UI.codeEdit:GetText() == "bad")
+UI.codeEdit:SetText("good")
+UI.codeEdit._scripts.OnEnterPressed(UI.codeEdit)
+H.check("success_clears_status", not UI.status:IsShown())
+
+-- row click opens the room's details right below it
+rooms = { Room("AAAA", "우리방", "on", 3), Room("BBBB", "레이드팟", "on", 1, true) }
+UI.Refresh()
+H.Click(rows[1])
+local d = UI.detail
+H.check("row_click_expands_detail", UI.openCode == "AAAA" and d:IsShown())
+H.check("member_lines", d.members[1]:IsShown() and d.members[3]:IsShown()
+  and not (d.members[4] and d.members[4]:IsShown())
+  and d.members[1].name:GetText() == "가나" and d.members[1].where:GetText() == "엘윈 숲"
+  and d.members[2].where:GetText() == L.memberInstance and d.members[3].where:GetText() == L.memberHidden)
+H.check("detail_between_rows", select(5, d:GetPoint()) < select(5, rows[1]:GetPoint())
+  and select(5, d:GetPoint()) > select(5, rows[2]:GetPoint()))
+H.check("hide_check_reflects_room", d.hideCheck:GetChecked() == false)
+H.Click(rows[2])
+H.check("other_row_switches", UI.openCode == "BBBB" and d.hideCheck:GetChecked() == true
+  and d.members[1].name:GetText() == "사아" and not d.members[2]:IsShown())
+H.Click(rows[2])
+H.check("same_row_collapses", UI.openCode == nil and not d:IsShown())
+
+-- detail buttons talk to Room
+H.Click(rows[1])
+H.Click(d.inviteBtn)
+H.check("invite_calls_room", Called("Invite") and Called("Invite")[2] == "AAAA")
+H.Click(d.hideCheck)
+local h = Called("SetHide")
+H.check("hide_calls_room", h and h[2] == "AAAA" and h[3] == true)
+H.Click(d.copyBtn)
+H.check("copy_shows_code", d.copyEdit:IsShown() and d.copyEdit:GetText() == "PRETTY-AAAA" and d.copyEdit._highlighted
+  and d.copyHint:IsShown() and d.copyHint:GetText() == L.roomCopyHint)
+d.copyEdit._scripts.OnEscapePressed(d.copyEdit)
+H.check("copy_closes", not d.copyEdit:IsShown() and d.copyBtn:IsShown())
+H.Click(d.renameBtn)
+H.check("rename_opens", d.renameEdit:IsShown() and d.renameEdit:GetText() == "우리방")
+d.renameEdit:SetText("새이름")
+d.renameEdit._scripts.OnEscapePressed(d.renameEdit)
+H.check("rename_escape_cancels", Called("Rename") == nil and not d.renameEdit:IsShown())
+H.Click(d.renameBtn)
+d.renameEdit:SetText("새이름")
+d.renameEdit._scripts.OnEnterPressed(d.renameEdit)
+local rn = Called("Rename")
+H.check("rename_calls_room", rn and rn[2] == "AAAA" and rn[3] == "새이름" and not d.renameEdit:IsShown())
+H.Click(d.leaveBtn)
+H.check("leave_calls_room", Called("Leave") and Called("Leave")[2] == "AAAA" and UI.openCode == nil)
+
+-- the open room vanishing from the list closes its details
+H.Click(rows[1])
+H.check("open_bbbb", UI.openCode == "BBBB")
+rooms = {}
+UI.Refresh()
+H.check("vanished_room_closes", UI.openCode == nil and not d:IsShown())
+
+-- Refresh while closed does not touch Room
+UI.Close()
+calls = {}
+UI.Refresh()
+H.check("refresh_while_closed_is_noop", Count("List") == 0)
+
+-- UnrealWorld handles rooms: our room area is replaced by the reason
+H.loaded = { UnrealWorld = true }
+rooms = { Room("AAAA", "우리방") }
+ns, UI, C, L = Fresh(true)
+UI.Open()
+H.check("uw_replaces_room_area", not UI.createBtn:IsShown() and not UI.codeEdit:IsShown()
+  and not (UI.roomRows[1] and UI.roomRows[1]:IsShown())
+  and UI.roomsBlocked:IsShown() and UI.roomsBlocked:GetText() == L.blocked:format("UnrealWorld"))
+H.loaded = {}
+
+H.done()
