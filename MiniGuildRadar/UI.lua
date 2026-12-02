@@ -18,6 +18,7 @@ local PLUS = "|TInterface\\Buttons\\UI-PlusButton-Up:14:14|t "
 local MINUS = "|TInterface\\Buttons\\UI-MinusButton-Up:14:14|t "
 
 UI.expanded = false
+UI.showNotice = false
 
 local frame
 
@@ -78,6 +79,14 @@ end
 
 local function Layout()
   local y = -30   -- below the title
+
+  -- first-login notice
+  UI.notice:SetShown(UI.showNotice)
+  if UI.showNotice then
+    UI.notice:SetText(L.welcome)
+    Place(UI.notice, PAD, y)
+    y = y - UI.notice:GetStringHeight() - 8
+  end
 
   -- settings
   UI.divider:ClearAllPoints()
@@ -147,6 +156,12 @@ local function Create()
   close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 2, 2)
   close:SetScript("OnClick", function() UI.Close() end)
 
+  UI.notice = Font(frame)
+  UI.notice:SetTextColor(1, 0.82, 0)
+  UI.notice:SetJustifyH("LEFT")
+  UI.notice:SetWidth(W - 2 * PAD)
+  UI.notice:SetWordWrap(true)
+
   UI.divider = frame:CreateTexture(nil, "ARTWORK")
   UI.divider:SetColorTexture(1, 1, 1, 0.15)
   UI.divider:SetHeight(1)
@@ -181,6 +196,7 @@ end
 function UI.Open(opts)
   Create()
   UI.expanded = (opts and opts.expanded) and true or false
+  UI.showNotice = (opts and opts.notice) and true or false
   frame:Show()
   Layout()
 end

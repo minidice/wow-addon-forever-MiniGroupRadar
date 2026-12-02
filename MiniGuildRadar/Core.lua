@@ -77,8 +77,43 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
+
+-- First-login notice: sharing is on by default, so the popup opens once (expanded, with a notice
+-- line) the first time this character is in a guild with sharing not blocked by another addon.
+function Core.ShouldWelcome()
+  return Core.db ~= nil and not Core.db.welcomed and IsInGuild() and not Core.Blocked("guildShare")
+    and true or false
+end
+
+local function StopWaiting()
+  events:UnregisterEvent("PLAYER_GUILD_UPDATE")
+  events:UnregisterEvent("PLAYER_REGEN_ENABLED")
+end
+
+local function TryWelcome()
+  if not Core.db or Core.db.welcomed or Core.Blocked("guildShare") then
+    StopWaiting()
+    return
+  end
+  if not IsInGuild() then
+    events:RegisterEvent("PLAYER_GUILD_UPDATE")    -- guild info may come late, or they join later
+    return
+  end
+  if InCombatLockdown() then
+    events:RegisterEvent("PLAYER_REGEN_ENABLED")
+    return
+  end
+  StopWaiting()
+  Core.db.welcomed = true
+  if ns.UI then ns.UI.Open({ expanded = true, notice = true }) end
+end
+
+Core.OnLogin(function() C_Timer.After(5, TryWelcome) end)
+
 events:SetScript("OnEvent", function(_, event, arg1)
-  if event == "ADDON_LOADED" and arg1 == ADDON then
+  if event == "PLAYER_GUILD_UPDATE" or event == "PLAYER_REGEN_ENABLED" then
+    TryWelcome()
+  elseif event == "ADDON_LOADED" and arg1 == ADDON then
     MiniGuildRadarCharDB = MiniGuildRadarCharDB or {}
     for k, v in pairs(Core.DEFAULTS) do
       if MiniGuildRadarCharDB[k] == nil then MiniGuildRadarCharDB[k] = Copy(v) end
