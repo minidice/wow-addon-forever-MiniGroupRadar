@@ -1,0 +1,92 @@
+-- Per-character settings, conflict detection with other location addons, change notifications.
+local ADDON, ns = ...
+
+local Core = {}
+ns.Core = Core
+
+Core.DEFAULTS = {
+  guildShow = true,     -- show guild members on the map
+  guildShare = true,    -- share my location with the guild (user decision: on by default)
+  rooms = {},           -- joined rooms, max 5: { code, name, nameAt, hide }
+  welcomed = false,     -- first-login notice already shown
+  minimapAngle = 225,   -- minimap button angle in degrees
+  -- framePos = nil     -- popup position { point, x, y }
+}
+
+-- Addons that already do a feature: while one is enabled ours stays off (docs/PLAN.md §2).
+-- Checked in this order; the first enabled one is named as the reason.
+local CONFLICTS = {
+  { name = "UnrealWorld", features = { "guildShow", "guildShare", "rooms" } },
+  { name = "GuildHelper", features = { "guildShow", "guildShare" } },
+  { name = "MapUtils", features = { "guildShow", "guildShare" } },
+  { name = "OpenMap", features = { "guildShow", "guildShare" } },
+}
+
+local blocked = {}
+local listeners = {}
+local loginCallbacks = {}
+
+local function IsLoaded(name)
+  local fn = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+  return fn ~= nil and fn(name) and true or false
+end
+
+local function DetectConflicts()
+  blocked = {}
+  for _, c in ipairs(CONFLICTS) do
+    if IsLoaded(c.name) then
+      for _, feature in ipairs(c.features) do blocked[feature] = blocked[feature] or c.name end
+    end
+  end
+end
+
+local function Copy(v)
+  if type(v) ~= "table" then return v end
+  local t = {}
+  for k, x in pairs(v) do t[k] = Copy(x) end
+  return t
+end
+
+-- feature: "guildShow" | "guildShare" | "rooms". Returns the blocking addon's name or nil.
+function Core.Blocked(feature)
+  return blocked[feature]
+end
+
+function Core.Get(key)
+  return Core.db and Core.db[key]
+end
+
+-- Saves and notifies listeners. A blocked feature is not changed: returns false.
+function Core.Set(key, value)
+  if blocked[key] then return false end
+  Core.db[key] = value
+  for _, fn in ipairs(listeners[key] or {}) do fn(value) end
+  return true
+end
+
+function Core.On(key, fn)
+  listeners[key] = listeners[key] or {}
+  table.insert(listeners[key], fn)
+end
+
+-- Runs fn at PLAYER_LOGIN, after conflicts are known, in registration order.
+function Core.OnLogin(fn)
+  table.insert(loginCallbacks, fn)
+end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("ADDON_LOADED")
+events:RegisterEvent("PLAYER_LOGIN")
+events:SetScript("OnEvent", function(_, event, arg1)
+  if event == "ADDON_LOADED" and arg1 == ADDON then
+    MiniGuildRadarCharDB = MiniGuildRadarCharDB or {}
+    for k, v in pairs(Core.DEFAULTS) do
+      if MiniGuildRadarCharDB[k] == nil then MiniGuildRadarCharDB[k] = Copy(v) end
+    end
+    Core.db = MiniGuildRadarCharDB
+  elseif event == "PLAYER_LOGIN" then
+    DetectConflicts()
+    for _, fn in ipairs(loginCallbacks) do fn() end
+  end
+end)
+Core.events = events

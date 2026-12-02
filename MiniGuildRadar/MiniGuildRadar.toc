@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: MiniGuildRadar
+## Title-koKR: 미니 길드 레이더
+## Notes: Guild member locations on your own world map, plus UnrealWorld-compatible friend rooms. /mgr
+## Notes-koKR: 길드원 위치 공유 + UnrealWorld 친구 방 호환. /mgr
+## Author: minidice
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+## SavedVariablesPerCharacter: MiniGuildRadarCharDB
+
+Locale.lua
+Core.lua
+Minimap.lua
+UI.lua
