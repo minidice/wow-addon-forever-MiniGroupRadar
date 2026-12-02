@@ -1,0 +1,23 @@
+# Lua backup files
+*.lua.bak
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local design docs, reference code and notes (not published)
+docs/
+reference/
+CLAUDE.md
+Releases/
+
+# Tool state
+.omc/
+.superpowers/
+__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
