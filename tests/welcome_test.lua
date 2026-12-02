@@ -74,8 +74,15 @@ H.check("blocked_no_welcome", not UI.frame:IsShown() and C.Get("welcomed") == fa
 H.check("should_welcome_false", C.ShouldWelcome() == false)
 H.loaded = {}
 
--- the rule is only "not welcomed yet, in a guild, not blocked" (spec)
-ns, UI, C, L = Fresh({ guildShare = false })
+-- sharing already turned off: "your location is shared" would be false, so no notice
+H.state.inGuild = false
+ns, UI, C, L = Fresh(nil)
+H.RunTimers()
+C.Set("guildShare", false)
+H.state.inGuild = true
+H.Fire("PLAYER_GUILD_UPDATE")
+H.check("share_off_no_welcome", not UI.frame:IsShown() and C.ShouldWelcome() == false)
+C.Set("guildShare", true)
 H.check("should_welcome_true", C.ShouldWelcome() == true)
 
 H.done()

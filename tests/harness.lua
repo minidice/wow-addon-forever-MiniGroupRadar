@@ -114,6 +114,14 @@ local methods = {
   Disable = function(self) self._enabled = false end,
   SetEnabled = function(self, v) self._enabled = v and true or false end,
   IsEnabled = function(self) return self._enabled ~= false end,
+  GetLeft = function(self) return self._left end,
+  GetTop = function(self) return self._top end,
+  SetUserPlaced = function(self, v) self._userPlaced = v end,
+  -- like the client: StartMoving marks a named frame user-placed; the drop re-anchors it
+  StartMoving = function(self) self._userPlaced = true end,
+  StopMovingOrSizing = function(self)
+    self._points = { { "BOTTOMLEFT", UIParent, "BOTTOMLEFT", self._left or 0, (self._top or 0) - (self._h or 0) } }
+  end,
   SetClampedToScreen = function(self, v) self._clamped = v end,
   IsClampedToScreen = function(self) return self._clamped end,
   SetFocus = function(self) self._focus = true end,

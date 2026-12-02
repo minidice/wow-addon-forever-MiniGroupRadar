@@ -7,7 +7,7 @@ local UI = {}
 ns.UI = UI
 
 local W, PAD = 240, 10
-local DEFAULT_POS = { "CENTER", 0, 100 }
+-- Anchored by its top edge so the title bar stays put while the height changes.
 local BACKDROP = {
   bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
   edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -26,10 +26,15 @@ local function Font(parent, template)
   return parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
 end
 
+-- framePos = { "TOPLEFT", left, top } in UIParent coordinates (from GetLeft/GetTop after a drag).
 local function ApplyPosition()
-  local p = Core.Get("framePos") or DEFAULT_POS
+  local p = Core.Get("framePos")
   frame:ClearAllPoints()
-  frame:SetPoint(p[1], UIParent, p[1], p[2], p[3])
+  if p and p[2] and p[3] then
+    frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", p[2], p[3])
+  else
+    frame:SetPoint("TOP", UIParent, "CENTER", 0, 200)
+  end
 end
 
 -- ---------------------------------------------------------------------------
@@ -325,7 +330,7 @@ local function LayoutRooms(y)
     Place(UI.roomsBlocked, PAD, y)
     return y - UI.roomsBlocked:GetStringHeight() - 6
   end
-  if not Room then
+  if not (Room and Room.List) then
     HideRoomWidgets()
     return y
   end
@@ -413,7 +418,15 @@ function Layout()
     y = y - UI.notice:GetStringHeight() - 8
   end
 
-  y = LayoutRooms(y)
+  -- a Room bug must not take the settings section down with it
+  local ok, roomsY = pcall(LayoutRooms, y)
+  if ok then
+    y = roomsY
+  else
+    HideRoomWidgets()
+    UI.roomsBlocked:Hide()
+    if geterrorhandler then geterrorhandler()(roomsY) end
+  end
 
   -- settings
   UI.divider:ClearAllPoints()
@@ -471,8 +484,10 @@ local function Create()
   frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
   frame:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
-    local point, _, _, x, y = self:GetPoint()
-    Core.Set("framePos", { point, x, y })
+    self:SetUserPlaced(false)   -- the addon saves the position itself, not layout-local.txt
+    local left, top = self:GetLeft(), self:GetTop()
+    if left and top then Core.Set("framePos", { "TOPLEFT", left, top }) end
+    ApplyPosition()             -- re-anchor by the top edge
   end)
   tinsert(UISpecialFrames, "MiniGuildRadarFrame")
 

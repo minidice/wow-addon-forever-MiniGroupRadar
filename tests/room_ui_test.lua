@@ -49,6 +49,17 @@ UI.Open(); UI.Refresh(); UI.Close(); UI.Open({ expanded = true })
 H.check("no_room_module_is_safe", UI.frame:IsShown() and not UI.createBtn:IsShown() and not UI.codeEdit:IsShown()
   and not UI.roomsBlocked:IsShown())
 
+-- a half-loaded or broken Room module must not take the settings section down with it
+MiniGuildRadarCharDB = { welcomed = true }
+ns = H.Load(H.ALL, { Room = {} })
+UI = ns.UI
+UI.Open({ expanded = true })
+H.check("half_loaded_room_is_safe", not UI.createBtn:IsShown() and UI.shareCheck:IsShown())
+ns.Room = { MAX = 5, List = function() error("room bug") end }
+local ok = pcall(UI.Refresh)
+H.check("broken_room_keeps_settings", ok and UI.shareCheck:IsShown() and UI.settingsToggle:IsShown()
+  and not UI.createBtn:IsShown())
+
 -- rows follow Room.List()
 rooms = { Room("AAAA", "우리방", "on", 3), Room("BBBB", "레이드팟", "joining", 5), Room("CCCC", "옛방", "fail", 0) }
 members = {

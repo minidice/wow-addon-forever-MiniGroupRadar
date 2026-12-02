@@ -63,24 +63,31 @@ UI.shareCheck._scripts.OnClick(UI.shareCheck, "LeftButton")
 H.check("blocked_checkbox_ignores_click", C.Get("guildShare") == true and UI.shareCheck:GetChecked() == true)
 H.loaded = {}
 
--- position is saved after dragging
+-- the top edge stays put when the height changes (default anchor is a TOP point)
 ns, UI, C, L = Fresh(nil)
 UI.Open()
+H.check("default_anchor_top", (UI.frame:GetPoint()):sub(1, 3) == "TOP")
+
+-- position is saved after dragging as the top-left corner; the addon owns it, not layout-local.txt
+UI.frame._left, UI.frame._top = 300, 700
 UI.frame._scripts.OnDragStart(UI.frame)
 UI.frame._scripts.OnDragStop(UI.frame)
 local pos = C.Get("framePos")
-H.check("position_saved", type(pos) == "table" and type(pos[1]) == "string" and type(pos[2]) == "number")
+H.check("position_saved", type(pos) == "table" and pos[1] == "TOPLEFT" and pos[2] == 300 and pos[3] == 700)
+H.check("not_user_placed", UI.frame._userPlaced == false)
+local p, rel, rp, x, y = UI.frame:GetPoint()
+H.check("dragged_anchor_top", p == "TOPLEFT" and rel == UIParent and rp == "BOTTOMLEFT" and x == 300 and y == 700)
 
 -- saved position is used; /mgr reset brings window and minimap button back
 ns, UI, C, L = Fresh({ framePos = { "TOPLEFT", 5000, 5000 }, minimapAngle = 10 })
 UI.Open()
-local p, rel, rp, x, y = UI.frame:GetPoint()
-H.check("saved_position_used", p == "TOPLEFT" and rel == UIParent and x == 5000 and y == 5000)
+p, rel, rp, x, y = UI.frame:GetPoint()
+H.check("saved_position_used", p == "TOPLEFT" and rel == UIParent and rp == "BOTTOMLEFT" and x == 5000 and y == 5000)
 H.check("clamped_to_screen", UI.frame:IsClampedToScreen() == true)
 SlashCmdList.MINIGUILDRADAR("reset")
 p, rel, rp, x, y = UI.frame:GetPoint()
 H.check("reset_restores_positions", C.Get("framePos") == nil and C.Get("minimapAngle") == 225
-  and p == "CENTER" and rel == UIParent and rp == "CENTER" and x == 0 and y == 100)
+  and p == "TOP" and rel == UIParent and rp == "CENTER" and x == 0 and y == 200)
 H.check("reset_prints", (H.printed[#H.printed] or ""):find(L.resetDone, 1, true) ~= nil)
 local _, _, _, mx = MiniGuildRadarMinimapButton:GetPoint()
 H.check("reset_moves_minimap_button", mx < 0)

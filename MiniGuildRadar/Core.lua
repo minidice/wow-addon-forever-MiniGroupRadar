@@ -81,8 +81,8 @@ events:RegisterEvent("PLAYER_LOGIN")
 -- First-login notice: sharing is on by default, so the popup opens once (expanded, with a notice
 -- line) the first time this character is in a guild with sharing not blocked by another addon.
 function Core.ShouldWelcome()
-  return Core.db ~= nil and not Core.db.welcomed and IsInGuild() and not Core.Blocked("guildShare")
-    and true or false
+  return Core.db ~= nil and not Core.db.welcomed and Core.db.guildShare == true and IsInGuild()
+    and not Core.Blocked("guildShare") and true or false
 end
 
 local function StopWaiting()
@@ -91,7 +91,7 @@ local function StopWaiting()
 end
 
 local function TryWelcome()
-  if not Core.db or Core.db.welcomed or Core.Blocked("guildShare") then
+  if not Core.db or Core.db.welcomed or Core.Blocked("guildShare") or not Core.db.guildShare then
     StopWaiting()
     return
   end
