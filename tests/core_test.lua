@@ -7,14 +7,18 @@ local ns = H.Load(FILES)
 local C = ns.Core
 H.check("defaults_share_on", C.Get("guildShare") == true and C.Get("guildShow") == true)
 H.check("defaults_misc", C.Get("welcomed") == false and C.Get("minimapAngle") == 225 and C.Get("framePos") == nil)
-H.check("no_roomShare_key", C.Get("roomShare") == nil and type(C.Get("rooms")) == "table")
+H.check("no_rooms_in_char_db", C.Get("roomShare") == nil and MiniGuildRadarCharDB.rooms == nil)
+H.check("room_join_default", C.Get("roomJoin") == true)
 H.check("db_is_saved_variable", MiniGuildRadarCharDB ~= nil and MiniGuildRadarCharDB.guildShare == true)
 
--- each character gets its own rooms table
-local firstRooms = C.Get("rooms")
+-- rooms are account-wide (MiniGuildRadarDB), kept across loads
+MiniGuildRadarDB = nil
+ns = H.Load(FILES); C = ns.Core
+H.check("account_rooms", type(C.Rooms()) == "table" and #C.Rooms() == 0 and C.Rooms() == MiniGuildRadarDB.rooms)
+MiniGuildRadarDB = { rooms = { { code = "X" } } }
 MiniGuildRadarCharDB = nil
 ns = H.Load(FILES); C = ns.Core
-H.check("rooms_table_not_shared", C.Get("rooms") ~= firstRooms)
+H.check("account_rooms_kept", C.Rooms()[1] and C.Rooms()[1].code == "X")
 
 -- saved values are kept, missing keys are filled
 MiniGuildRadarCharDB = { guildShare = false }
@@ -33,9 +37,11 @@ H.loaded = { UnrealWorld = true }
 ns = H.Load(FILES); C = ns.Core
 H.check("uw_blocks_all", C.Blocked("guildShow") == "UnrealWorld" and C.Blocked("guildShare") == "UnrealWorld"
   and C.Blocked("rooms") == "UnrealWorld")
+H.check("uw_blocks_room_join", C.Blocked("roomJoin") == "UnrealWorld")
 H.loaded = { GuildHelper = true }
 ns = H.Load(FILES); C = ns.Core
-H.check("gh_blocks_guild_only", C.Blocked("guildShare") == "GuildHelper" and C.Blocked("rooms") == nil)
+H.check("gh_blocks_guild_only", C.Blocked("guildShare") == "GuildHelper" and C.Blocked("rooms") == nil
+  and C.Blocked("roomJoin") == nil)
 H.loaded = { MapUtils = true }
 ns = H.Load(FILES); C = ns.Core
 H.check("maputils_blocks_guild", C.Blocked("guildShow") == "MapUtils")

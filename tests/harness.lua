@@ -11,7 +11,17 @@ H = {
   failures = 0,
   count = 0,
 }
-H.ALL = { "Locale.lua", "Core.lua", "Minimap.lua", "UI.lua" }
+H.ALL = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Room.lua", "Minimap.lua", "UI.lua" }
+-- everything but the real Room.lua, for tests that seed a fake ns.Room
+H.NO_ROOM = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Minimap.lua", "UI.lua" }
+H.now = 1000
+H.serverTime = 1700000000
+H.rand = 0.5
+H.clocks = {}
+H.channels = {}       -- channel name -> number (the game's GetChannelName)
+H.channelCount = 0    -- how many chat channels the client has (GetChannelList)
+H.sendResult = true
+H.mapNames = {}
 
 function H.check(name, cond)
   H.count = H.count + 1
@@ -37,7 +47,13 @@ local function Text6(s)  -- 6 px per character (UTF-8 aware)
 end
 
 local methods = {
-  SetScript = function(self, name, fn) self._scripts[name] = fn end,
+  SetScript = function(self, name, fn)
+    self._scripts[name] = fn
+    if name == "OnUpdate" and fn then
+      for _, f in ipairs(H.clocks) do if f == self then return end end
+      H.clocks[#H.clocks + 1] = self
+    end
+  end,
   GetScript = function(self, name) return self._scripts[name] end,
   HookScript = function(self, name, fn)
     local old = self._scripts[name]
@@ -181,6 +197,19 @@ function H.Fire(event, ...)
   end
 end
 
+-- Moves time forward, running every OnUpdate script in steps of at most 0.5 s.
+function H.Advance(dt)
+  while dt > 1e-9 do
+    local d = math.min(0.5, dt)
+    H.now = H.now + d
+    dt = dt - d
+    for _, f in ipairs(H.clocks) do
+      local fn = f._scripts.OnUpdate
+      if fn and f:IsShown() then fn(f, d) end
+    end
+  end
+end
+
 function H.RunTimers()
   local due = H.after
   H.after = {}
@@ -218,8 +247,98 @@ function GetCursorPosition() return H.cursor[1], H.cursor[2] end
 function GetLocale() return H.state.locale end
 function IsInGuild() return H.state.inGuild end
 function InCombatLockdown() return H.state.inCombat end
-function GetTime() return 1000 end
+function GetTime() return H.now end
+function GetServerTime() return H.serverTime end
+time = function() return H.serverTime end
+function debugprofilestop() return H.now * 1000 end
+function GetFramerate() return 60 end
+wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
+math.random = function(a, b)   -- deterministic: H.rand for floats, the low end for ranges
+  if a == nil then return H.rand end
+  if b == nil then return 1 end
+  return a
+end
 C_AddOns = { IsAddOnLoaded = function(name) return H.loaded[name] == true end }
+
+-- the player
+function UnitName() return "추적자", "의문" end
+function UnitClass() return "사냥꾼", "HUNTER" end
+function UnitLevel() return 20 end
+function UnitGUID() return "Player-1-00000001" end
+function UnitFactionGroup() return "Alliance", "Alliance" end
+function RegionalUniqueNamesEnabled() return true end
+function GetRealmName() return "" end
+function Ambiguate(name) return name end
+function IsInInstance() return H.state.inInstance == true, H.state.inInstance and "party" or "none" end
+C_Map = {
+  GetBestMapForUnit = function() return H.state.map end,
+  GetPlayerMapPosition = function()
+    if H.state.x == nil then return nil end
+    return { GetXY = function() return H.state.x, H.state.y end }
+  end,
+  GetMapInfo = function(id)
+    local n = H.mapNames[id]
+    if n then return { mapID = id, name = n } end
+  end,
+}
+
+-- addon messages and chat channels
+C_ChatInfo = {
+  RegisterAddonMessagePrefix = function(p) H.prefixes[p] = true return true end,
+  SendAddonMessage = function(prefix, text, kind, target)
+    if H.sendResult then H.sent[#H.sent + 1] = { prefix, text, kind, target } end
+    return H.sendResult
+  end,
+}
+function GetChannelName(name)
+  local n = H.channels[name]
+  if n then return n, name end
+  return 0
+end
+function JoinPermanentChannel(name, pass) H.joined[#H.joined + 1] = { name, pass } end
+function LeaveChannelByName(name)
+  H.left[#H.left + 1] = name
+  H.channels[name] = nil
+end
+function GetChannelList()
+  local t = {}
+  for i = 1, H.channelCount do t[#t + 1] = i; t[#t + 1] = "C" .. i; t[#t + 1] = false end
+  return unpack(t)
+end
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) H.chatLines[#H.chatLines + 1] = text end }
+
+function hooksecurefunc(a, b, c)
+  local tbl, name, fn = _G, a, b
+  if type(a) == "table" then tbl, name, fn = a, b, c end
+  local orig = tbl[name]
+  tbl[name] = function(...)
+    local r = { orig(...) }
+    fn(...)
+    return unpack(r)
+  end
+end
+
+-- Chat hooks start fresh on every H.Load (a new load would otherwise stack hooks).
+local function ResetChatStubs()
+  H.sent, H.joined, H.left, H.chatLines, H.popups = {}, {}, {}, {}, {}
+  H.filters, H.callbacks, H.prefixes, H.clocks = {}, {}, {}, {}
+  H.chatOpened = nil
+  ChatFrame_AddMessageEventFilter = function(event, fn)
+    H.filters[event] = H.filters[event] or {}
+    table.insert(H.filters[event], fn)
+  end
+  ChatFrame_OpenChat = function(text) H.chatOpened = text end
+  EventRegistry = {
+    RegisterCallback = function(_, name, fn)
+      H.callbacks[name] = H.callbacks[name] or {}
+      table.insert(H.callbacks[name], fn)
+    end,
+  }
+  StaticPopup_Show = function(which, a1, a2, data) H.popups[#H.popups + 1] = { "show", which, a1, data } end
+  StaticPopup_Hide = function(which, data) H.popups[#H.popups + 1] = { "hide", which, data } end
+  SetItemRef = function() end
+end
+ResetChatStubs()
 C_Timer = {
   After = function(_, fn) H.after[#H.after + 1] = fn end,
   NewTicker = function() return { Cancel = function() end } end,
@@ -238,9 +357,10 @@ end
 function H.Load(files, ns)
   for i = #eventFrames, 1, -1 do eventFrames[i] = nil end
   H.after, H.printed = {}, {}
+  ResetChatStubs()
   UISpecialFrames, SlashCmdList = {}, {}
   for k in pairs(_G) do
-    if type(k) == "string" and (k:match("^MiniGuildRadar") and k ~= "MiniGuildRadarCharDB" or k:match("^SLASH_")) then
+    if type(k) == "string" and (k:match("^MiniGuildRadar") and k ~= "MiniGuildRadarCharDB" and k ~= "MiniGuildRadarDB" or k:match("^SLASH_")) then
       _G[k] = nil
     end
   end

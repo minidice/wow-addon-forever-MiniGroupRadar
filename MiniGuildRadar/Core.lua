@@ -7,7 +7,7 @@ ns.Core = Core
 Core.DEFAULTS = {
   guildShow = true,     -- show guild members on the map
   guildShare = true,    -- share my location with the guild (user decision: on by default)
-  rooms = {},           -- joined rooms, max 5: { code, name, nameAt, hide }
+  roomJoin = true,      -- this character joins the (account-wide) friend rooms
   welcomed = false,     -- first-login notice already shown
   minimapAngle = 225,   -- minimap button angle in degrees
   -- framePos = nil     -- popup position { point, x, y }
@@ -16,7 +16,7 @@ Core.DEFAULTS = {
 -- Addons that already do a feature: while one is enabled ours stays off (docs/PLAN.md §2).
 -- Checked in this order; the first enabled one is named as the reason.
 local CONFLICTS = {
-  { name = "UnrealWorld", features = { "guildShow", "guildShare", "rooms" } },
+  { name = "UnrealWorld", features = { "guildShow", "guildShare", "rooms", "roomJoin" } },
   { name = "GuildHelper", features = { "guildShow", "guildShare" } },
   { name = "MapUtils", features = { "guildShow", "guildShare" } },
   { name = "OpenMap", features = { "guildShow", "guildShare" } },
@@ -50,6 +50,12 @@ end
 -- feature: "guildShow" | "guildShare" | "rooms". Returns the blocking addon's name or nil.
 function Core.Blocked(feature)
   return blocked[feature]
+end
+
+-- Joined friend rooms, account-wide (every character joins the same rooms):
+-- { { code, name, nameAt, hide }, ... }, at most 5, in popup order.
+function Core.Rooms()
+  return MiniGuildRadarDB and MiniGuildRadarDB.rooms
 end
 
 function Core.Get(key)
@@ -119,6 +125,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
       if MiniGuildRadarCharDB[k] == nil then MiniGuildRadarCharDB[k] = Copy(v) end
     end
     Core.db = MiniGuildRadarCharDB
+    MiniGuildRadarDB = MiniGuildRadarDB or {}
+    MiniGuildRadarDB.rooms = MiniGuildRadarDB.rooms or {}
   elseif event == "PLAYER_LOGIN" then
     DetectConflicts()
     for _, fn in ipairs(loginCallbacks) do fn() end

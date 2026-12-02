@@ -6,9 +6,13 @@
 ## Author: minidice
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+## SavedVariables: MiniGuildRadarDB
 ## SavedVariablesPerCharacter: MiniGuildRadarCharDB
 
 Locale.lua
 Core.lua
+RoomCode.lua
+Player.lua
+Room.lua
 Minimap.lua
 UI.lua

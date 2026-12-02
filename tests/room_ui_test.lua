@@ -38,7 +38,7 @@ end
 
 local function Fresh(withRoom)
   MiniGuildRadarCharDB = { welcomed = true }
-  local ns = H.Load(H.ALL, { Room = withRoom and FakeRoom() or nil })
+  local ns = H.Load(H.NO_ROOM, { Room = withRoom and FakeRoom() or nil })
   return ns, ns.UI, ns.Core, ns.L
 end
 
@@ -51,7 +51,7 @@ H.check("no_room_module_is_safe", UI.frame:IsShown() and not UI.createBtn:IsShow
 
 -- a half-loaded or broken Room module must not take the settings section down with it
 MiniGuildRadarCharDB = { welcomed = true }
-ns = H.Load(H.ALL, { Room = {} })
+ns = H.Load(H.NO_ROOM, { Room = {} })
 UI = ns.UI
 UI.Open({ expanded = true })
 H.check("half_loaded_room_is_safe", not UI.createBtn:IsShown() and UI.shareCheck:IsShown())
