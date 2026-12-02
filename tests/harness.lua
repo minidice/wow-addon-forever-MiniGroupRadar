@@ -268,7 +268,7 @@ function UnitGUID() return "Player-1-00000001" end
 function UnitFactionGroup() return "Alliance", "Alliance" end
 function RegionalUniqueNamesEnabled() return true end
 function GetRealmName() return "" end
-function Ambiguate(name) return name end
+function Ambiguate(name) return (name:gsub("%-.*$", "")) end
 function IsInInstance() return H.state.inInstance == true, H.state.inInstance and "party" or "none" end
 C_Map = {
   GetBestMapForUnit = function() return H.state.map end,
