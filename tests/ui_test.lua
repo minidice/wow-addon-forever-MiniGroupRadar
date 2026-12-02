@@ -1,0 +1,95 @@
+dofile("tests/harness.lua")
+
+local function Fresh(db)
+  MiniGuildRadarCharDB = db
+  local ns = H.Load(H.ALL)
+  return ns, ns.UI, ns.Core, ns.L
+end
+
+local function InList(list, v)
+  for _, x in ipairs(list) do if x == v then return true end end
+  return false
+end
+
+-- /mgr opens and closes
+local ns, UI, C, L = Fresh(nil)
+H.check("starts_hidden", UI.frame ~= nil and not UI.frame:IsShown())
+SlashCmdList.MINIGUILDRADAR("")
+H.check("slash_opens", UI.frame:IsShown())
+SlashCmdList.MINIGUILDRADAR("")
+H.check("slash_closes", not UI.frame:IsShown())
+H.check("slash_name", SLASH_MINIGUILDRADAR1 == "/mgr")
+H.check("esc_closes", InList(UISpecialFrames, "MiniGuildRadarFrame"))
+H.check("toggle_via_ui", (function() UI.Toggle(); local a = UI.frame:IsShown(); UI.Toggle(); return a and not UI.frame:IsShown() end)())
+
+-- settings start collapsed every time the window opens
+UI.Open()
+H.check("opens_collapsed", UI.expanded == false and not UI.shareCheck:IsShown() and not UI.showCheck:IsShown())
+local collapsedH = UI.frame:GetHeight()
+H.Click(UI.settingsToggle)
+H.check("toggle_expands", UI.expanded == true and UI.shareCheck:IsShown() and UI.showCheck:IsShown())
+H.check("expanded_is_taller", UI.frame:GetHeight() > collapsedH)
+H.Click(UI.settingsToggle)
+H.check("toggle_collapses", UI.expanded == false and not UI.shareCheck:IsShown())
+H.Click(UI.settingsToggle)
+UI.Close(); UI.Open()
+H.check("reopen_collapsed", UI.expanded == false and not UI.shareCheck:IsShown())
+UI.Open({ expanded = true })
+H.check("open_expanded_option", UI.expanded == true and UI.shareCheck:IsShown())
+H.check("width_240", UI.frame:GetWidth() == 240)
+
+-- checkboxes mirror the saved values
+UI.Close()
+C.Set("guildShare", false)
+UI.Open({ expanded = true })
+H.check("checkbox_reflects_db", UI.shareCheck:GetChecked() == false and UI.showCheck:GetChecked() == true)
+H.check("not_blocked_enabled", UI.shareCheck:IsEnabled() and UI.showCheck:IsEnabled() and not UI.blockedText:IsShown())
+
+-- clicking writes the setting right away
+H.Click(UI.showCheck)
+H.check("checkbox_writes_db", C.Get("guildShow") == false)
+H.Click(UI.shareCheck)
+H.check("share_checkbox_writes_db", C.Get("guildShare") == true)
+
+-- a conflicting addon greys the boxes out and they ignore clicks
+H.loaded = { GuildHelper = true }
+ns, UI, C, L = Fresh(nil)
+UI.Open({ expanded = true })
+H.check("blocked_disabled", UI.shareCheck:IsEnabled() == false and UI.showCheck:IsEnabled() == false)
+H.check("blocked_reason_shown", UI.blockedText:IsShown() and UI.blockedText:GetText() == L.blocked:format("GuildHelper"))
+H.Click(UI.shareCheck)
+UI.shareCheck._checked = false
+UI.shareCheck._scripts.OnClick(UI.shareCheck, "LeftButton")
+H.check("blocked_checkbox_ignores_click", C.Get("guildShare") == true and UI.shareCheck:GetChecked() == true)
+H.loaded = {}
+
+-- position is saved after dragging
+ns, UI, C, L = Fresh(nil)
+UI.Open()
+UI.frame._scripts.OnDragStart(UI.frame)
+UI.frame._scripts.OnDragStop(UI.frame)
+local pos = C.Get("framePos")
+H.check("position_saved", type(pos) == "table" and type(pos[1]) == "string" and type(pos[2]) == "number")
+
+-- saved position is used; /mgr reset brings window and minimap button back
+ns, UI, C, L = Fresh({ framePos = { "TOPLEFT", 5000, 5000 }, minimapAngle = 10 })
+UI.Open()
+local p, rel, rp, x, y = UI.frame:GetPoint()
+H.check("saved_position_used", p == "TOPLEFT" and rel == UIParent and x == 5000 and y == 5000)
+H.check("clamped_to_screen", UI.frame:IsClampedToScreen() == true)
+SlashCmdList.MINIGUILDRADAR("reset")
+p, rel, rp, x, y = UI.frame:GetPoint()
+H.check("reset_restores_positions", C.Get("framePos") == nil and C.Get("minimapAngle") == 225
+  and p == "CENTER" and rel == UIParent and rp == "CENTER" and x == 0 and y == 100)
+H.check("reset_prints", (H.printed[#H.printed] or ""):find(L.resetDone, 1, true) ~= nil)
+local _, _, _, mx = MiniGuildRadarMinimapButton:GetPoint()
+H.check("reset_moves_minimap_button", mx < 0)
+H.check("reset_keeps_window_open", UI.frame:IsShown())
+
+-- Refresh while closed does nothing; while open picks up changed values
+UI.Open({ expanded = true })
+MiniGuildRadarCharDB.guildShow = false
+UI.Refresh()
+H.check("refresh_updates_checks", UI.showCheck:GetChecked() == false)
+
+H.done()
