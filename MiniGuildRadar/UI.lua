@@ -106,7 +106,7 @@ local Layout
 -- ---------------------------------------------------------------------------
 -- Room section. Talks to rooms only through ns.Room (Room.lua, a later plan):
 --   MAX, List(), Members(code), Create(), Join(text), Leave(code), Rename(code, name),
---   SetHide(code, bool), Invite(code), Pretty(code)
+--   State(code), SetState(code, "online"|"hide"|"off"), Invite(code), Pretty(code)
 -- ---------------------------------------------------------------------------
 local ROW_H, MEMBER_H, BTN_H = 20, 16, 22
 local DOT = {
@@ -185,7 +185,7 @@ local function Row(i)
   r.name:SetWordWrap(false)
   r:SetScript("OnClick", function(self)
     UI.openCode = (UI.openCode ~= self.code) and self.code or nil
-    UI.detailMode, UI.manageExpanded = nil, false
+    UI.detailMode, UI.manageExpanded, UI.stateExpanded = nil, false, false
     Layout()
   end)
   UI.roomRows[i] = r
@@ -224,6 +224,9 @@ local function FoldButton(text, onClick, parent, width)
   return b
 end
 
+local STATES = { "online", "hide", "off" }
+local STATE_TEXT = { online = "stateOnline", hide = "stateHide", off = "stateOff" }
+
 local function CreateDetail()
   local d = CreateFrame("Frame", nil, frame)
   d:SetWidth(INNER - 12)
@@ -246,20 +249,32 @@ local function CreateDetail()
   d.copyHint:SetText(L.roomCopyHint)
   d.renameEdit = EditBox(d, INNER - 20)
   d.renameEdit:SetMaxLetters(24)
-  d.hideCheck = CreateFrame("CheckButton", nil, d, "UICheckButtonTemplate")
-  d.hideCheck:SetSize(22, 22)
-  d.hideLabel = Font(d)
-  d.hideLabel:SetText(L.roomHide)
-  d.hideLabel:SetPoint("LEFT", d.hideCheck, "RIGHT", 2, 1)
+  -- my status in this group (this character): one of three, in its own fold
+  d.stateToggle = FoldButton(L.myState:format(L.stateOnline), function()
+    UI.stateExpanded = not UI.stateExpanded
+    Layout()
+  end, d, INNER - 12)
+  d.stateRadios = {}
+  for _, which in ipairs(STATES) do
+    local rb = CreateFrame("CheckButton", nil, d, "UIRadioButtonTemplate")
+    rb:SetSize(16, 16)
+    rb.which = which
+    rb.label = Font(d)
+    rb.label:SetText(L[STATE_TEXT[which]])
+    rb.label:SetPoint("LEFT", rb, "RIGHT", 4, 0)
+    rb:SetScript("OnClick", function(self)
+      -- greyed out while "all groups offline" is on: the choice waits for it to be turned off
+      if ns.Room and UI.openCode and Core.Get("roomJoin") ~= false then ns.Room.SetState(UI.openCode, self.which) end
+      Layout()
+    end)
+    d.stateRadios[which] = rb
+  end
 
   d.inviteBtn:SetScript("OnClick", function() if ns.Room and UI.openCode then ns.Room.Invite(UI.openCode) end end)
   d.leaveBtn:SetScript("OnClick", function()
     if ns.Room and UI.openCode then ns.Room.Leave(UI.openCode) end
     UI.openCode, UI.detailMode = nil, nil
     Layout()
-  end)
-  d.hideCheck:SetScript("OnClick", function(self)
-    if ns.Room and UI.openCode then ns.Room.SetHide(UI.openCode, self:GetChecked() and true or false) end
   end)
 
   d.copyBtn:SetScript("OnClick", function()
@@ -329,21 +344,38 @@ local function LayoutDetail(room)
   for i = #list + 1, #d.members do d.members[i]:Hide() end
   y = y - 4
 
-  -- invite / copy / rename / leave / hide: their own fold, closed by default
+  -- my status: the title shows it; the radios keep the choice but grey out while all groups are offline
+  local mine = room.mine or "online"
+  local allOff = Core.Get("roomJoin") == false
+  d.stateToggle:SetText((UI.stateExpanded and MINUS or PLUS)
+    .. L.myState:format(allOff and L.stateAllOff or L[STATE_TEXT[mine] or "stateOnline"]))
+  Place(d.stateToggle, 0, y, d)
+  y = y - 18
+  for _, which in ipairs(STATES) do
+    local rb = d.stateRadios[which]
+    rb:SetChecked(which == mine)
+    rb:SetEnabled(not allOff)
+    if allOff then rb.label:SetTextColor(0.5, 0.5, 0.5) else rb.label:SetTextColor(1, 1, 1) end
+    rb:SetShown(UI.stateExpanded)
+    rb.label:SetShown(UI.stateExpanded)
+    if UI.stateExpanded then
+      Place(rb, 4, y, d)
+      y = y - 18
+    end
+  end
+  if UI.stateExpanded then y = y - 2 end
+
+  -- invite / copy / rename / leave: their own fold, closed by default
   d.manageToggle:SetText((UI.manageExpanded and MINUS or PLUS) .. L.roomManage)
   Place(d.manageToggle, 0, y, d)
   y = y - 18
-  d.hideCheck:SetChecked(room.hide and true or false)
   if not UI.manageExpanded then
-    for _, w in ipairs({ d.inviteBtn, d.copyBtn, d.copyEdit, d.copyHint, d.renameBtn, d.leaveBtn, d.renameEdit,
-      d.hideCheck, d.hideLabel }) do
+    for _, w in ipairs({ d.inviteBtn, d.copyBtn, d.copyEdit, d.copyHint, d.renameBtn, d.leaveBtn, d.renameEdit }) do
       w:Hide()
     end
     d:SetHeight(-y)
     return -y
   end
-  d.hideCheck:Show()
-  d.hideLabel:Show()
 
   local half = (INNER - 12 - 4) / 2
   local copying, renaming = UI.detailMode == "copy", UI.detailMode == "rename"
@@ -371,9 +403,6 @@ local function LayoutDetail(room)
     Place(d.leaveBtn, half + 4, y, d)
   end
   y = y - BTN_H - 2
-
-  Place(d.hideCheck, -2, y, d)
-  y = y - 22
 
   d:SetHeight(-y)
   return -y
@@ -652,7 +681,7 @@ function UI.Open(opts)
   Create()
   UI.expanded = (opts and opts.expanded) and true or false
   UI.roomExpanded = nil   -- create / join: closed, unless there are no rooms yet
-  UI.manageExpanded, UI.groupExpanded = false, false
+  UI.manageExpanded, UI.stateExpanded, UI.groupExpanded = false, false, false
   UI.openCode, UI.detailMode = nil, nil   -- every room starts closed: only the room rows show
   UI.showNotice = (opts and opts.notice) and true or false
   frame:Show()

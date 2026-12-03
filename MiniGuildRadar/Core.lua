@@ -8,7 +8,7 @@ Core.DEFAULTS = {
   guildShow = true,     -- show guild members on the map
   guildShare = true,    -- share my location with the guild (user decision: on by default)
   roomJoin = true,      -- this character joins the (account-wide) friend rooms
-  roomHide = {},        -- room code -> true: this character's place is hidden in that room
+  roomState = {},       -- room code -> "hide" | "off": this character's status in that group (online if absent)
   welcomed = false,     -- first-login notice already shown
   minimapAngle = 225,   -- minimap button angle in degrees
   -- framePos = nil     -- popup position { point, x, y }
@@ -54,7 +54,7 @@ function Core.Blocked(feature)
 end
 
 -- Joined friend rooms, account-wide (every character joins the same rooms):
--- { { code, name, nameAt }, ... }, at most 5, in popup order. (Hiding is per character: roomHide.)
+-- { { code, name, nameAt }, ... }, at most 5, in popup order. (My status per group is per character: roomState.)
 function Core.Rooms()
   return MiniGuildRadarDB and MiniGuildRadarDB.rooms
 end
@@ -126,6 +126,13 @@ events:SetScript("OnEvent", function(_, event, arg1)
       if MiniGuildRadarCharDB[k] == nil then MiniGuildRadarCharDB[k] = Copy(v) end
     end
     Core.db = MiniGuildRadarCharDB
+    -- earlier test builds kept "hide my location" as roomHide = { [code] = true }
+    if type(Core.db.roomHide) == "table" then
+      for code, on in pairs(Core.db.roomHide) do
+        if on and Core.db.roomState[code] == nil then Core.db.roomState[code] = "hide" end
+      end
+      Core.db.roomHide = nil
+    end
     MiniGuildRadarDB = MiniGuildRadarDB or {}
     MiniGuildRadarDB.rooms = MiniGuildRadarDB.rooms or {}
   elseif event == "PLAYER_LOGIN" then

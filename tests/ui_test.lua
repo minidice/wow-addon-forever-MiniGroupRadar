@@ -115,7 +115,7 @@ H.check("group_settings_collapsed", not UI.roomCheck:IsShown() and not UI.shareC
 H.Click(UI.groupSettingsToggle)
 local roomBox = UI.roomCheck
 H.check("group_offline_box", roomBox:IsShown() and roomBox:GetChecked() == false and roomBox.label:GetText() == L.optRooms
-  and L.optRooms == "(캐릭터) 그룹 오프라인" and not UI.shareCheck:IsShown())
+  and L.optRooms == "(캐릭터) 모든 그룹 오프라인" and not UI.shareCheck:IsShown())
 H.Click(roomBox)
 H.check("group_offline_turns_join_off", C.Get("roomJoin") == false and roomBox:GetChecked() == true)
 H.Click(roomBox)
@@ -124,7 +124,7 @@ UI.Close()
 UI.Open()
 H.check("group_settings_closed_on_open", not UI.roomCheck:IsShown())
 H.check("character_labels", L.optShare == "(캐릭터) 길드원에게 위치 공유" and L.optShow == "(캐릭터) 길드원 위치 보기"
-  and L.roomHide == "(캐릭터) 이 그룹에서 내 위치 숨기기")
+  and L.myState == "(캐릭터) 내 상태: %s" and L.stateHide == "내 위치 숨기기")
 
 -- UnrealWorld: every box grey, one reason line
 H.loaded = { UnrealWorld = true }

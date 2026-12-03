@@ -77,11 +77,11 @@ H.state.inInstance = true
 H.Advance(2)
 H.check("sends_instance", Count("R0\tHUNTER\t20\ti") == 1)
 H.state.inInstance = false
-R.SetHide(code, true)
+R.SetState(code, "hide")
 H.Advance(0.5)
 H.check("sends_hidden", Count("R0\tHUNTER\t20\th") == 1)
 H.state.map = nil
-R.SetHide(code, false)
+R.SetState(code, "online")
 H.Advance(2)
 H.check("sends_unknown", Count("R0\tHUNTER\t20\tu") == 1)
 H.state.map = 1429

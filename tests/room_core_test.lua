@@ -153,21 +153,69 @@ R.Rename(code, "   ")
 R.Rename(code, "새 이름")
 H.check("rename_noop", #H.sent == sends and C.Rooms()[1].name == "새 이름")
 
--- hide my place in one room (account-wide)
--- hide my place in one room: per character
-R.SetHide(code, true)
-H.check("set_hide_on", C.Get("roomHide")[code] == true and C.Rooms()[1].hide == nil and R.List()[1].hide == true)
-R.SetHide(code, false)
-H.check("set_hide_off", C.Get("roomHide")[code] == nil and not R.List()[1].hide)
-R.SetHide(code, true)
+-- my status in one group, per character: online (default) / hide / off
+H.check("state_default_online", R.List()[1].mine == "online" and R.State(code) == "online")
+R.SetState(code, "hide")
+H.check("set_state_hide", C.Get("roomState")[code] == "hide" and R.List()[1].mine == "hide"
+  and R.List()[1].hide == true and R.List()[1].state == "on")
+R.SetState(code, "online")
+H.check("set_state_online", C.Get("roomState")[code] == nil and R.List()[1].mine == "online" and not R.List()[1].hide)
+R.SetState(code, "hide")
 local sharedDB = MiniGuildRadarDB
 ns, R, C, L, RC = Fresh({ db = sharedDB })   -- another character on the same account
-H.check("hide_per_character", R.List()[1].code == code and not R.List()[1].hide)
+H.check("state_per_character", R.List()[1].code == code and R.List()[1].mine == "online")
+
+-- off in one group: leaves only that group's channel
+ns, R, C, L, RC = Fresh()
+H.Fire("PLAYER_ENTERING_WORLD")
+code = R.Create(); chan = RC.Chan(code)
+local other = R.Join(VALID)
+local chanV = RC.Chan(VALID)
+H.channels[chan], H.channels[chanV] = 5, 6
+H.Advance(0.5)
+R.SetState(code, "off")
+H.check("set_state_off", Sent("RB", "5") and Left(chan) and not Left(chanV) and R.List()[1].state == "off"
+  and R.List()[1].mine == "off" and R.List()[1].count == 0 and R.List()[2].state == "on" and #C.Rooms() == 2)
+joins = #H.joined
+H.Advance(30)
+H.check("state_off_stays_out", #H.joined == joins)
+R.SetState(code, "online")
+H.Advance(0.5)
+H.check("state_online_rejoins", #H.joined == joins + 1 and R.List()[1].state ~= "off")
+
+-- "all groups offline" keeps each group's own status and gives it back
+R.SetState(code, "hide")
+R.SetState(VALID, "off")
+C.Set("roomJoin", false)
+H.check("all_off_keeps_states", R.List()[1].state == "off" and R.List()[1].mine == "hide"
+  and R.List()[2].mine == "off")
+joins = #H.joined
+C.Set("roomJoin", true)
+H.Advance(2)
+H.check("all_on_restores_states", #H.joined == joins + 1 and H.joined[#H.joined][1] == chan
+  and R.List()[1].mine == "hide" and R.List()[2].state == "off")
+
+-- entering a code for a group I set offline brings it back online
+R.Join(VALID)
+H.check("join_brings_online", R.List()[2].mine == "online" and R.List()[2].state == "joining")
+
+-- login: an offline group is not joined
+ns, R, C, L, RC = Fresh({ db = { rooms = { { code = A }, { code = B } } },
+  char = { welcomed = true, roomState = { [A] = "off" } } })
+H.Fire("PLAYER_ENTERING_WORLD")
+H.Advance(10)
+H.check("login_skips_offline_group", #H.joined == 1 and H.joined[1][1] == (RC.Chan(B)))
+
+-- leaving forgets my status there
 ns, R, C, L, RC = Fresh()
 code = R.Create(); chan = RC.Chan(code)
-R.SetHide(code, true)
+R.SetState(code, "hide")
 R.Leave(code)
-H.check("leave_clears_hide", C.Get("roomHide")[code] == nil)
+H.check("leave_clears_state", C.Get("roomState")[code] == nil)
+
+-- an earlier build's per-character "hide" carries over
+ns, R, C, L, RC = Fresh({ db = { rooms = { { code = A } } }, char = { welcomed = true, roomHide = { [A] = true } } })
+H.check("old_hide_carried_over", R.State(A) == "hide" and MiniGuildRadarCharDB.roomHide == nil)
 
 -- login: saved rooms join 6 s after entering the world, 1.5 s apart
 ns, R, C, L, RC = Fresh({ db = { rooms = { { code = A }, { code = B } } } })

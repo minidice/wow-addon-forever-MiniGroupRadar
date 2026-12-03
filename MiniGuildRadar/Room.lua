@@ -52,6 +52,21 @@ local function Active()
   return not Core.Blocked("rooms") and Core.Get("roomJoin") ~= false
 end
 
+-- my status in each group, per character: "online" (default, not stored) | "hide" | "off".
+-- "All groups offline" (roomJoin off) leaves these alone, so turning it back on restores them.
+local function States()
+  local t = Core.Get("roomState")
+  if type(t) ~= "table" and Core.db then
+    t = {}
+    Core.db.roomState = t
+  end
+  return t or {}
+end
+local function Mine(code)
+  local s = States()[code]
+  return (s == "hide" or s == "off") and s or "online"
+end
+
 local function BlockedText()
   local by = Core.Blocked("rooms")
   return by and L.blocked:format(by) or nil
@@ -154,7 +169,7 @@ local function Schedule(delay)
   local i = 0
   for _, e in ipairs(Core.Rooms() or {}) do
     local r = RT(e.code)
-    if r.state ~= "on" and r.state ~= "joining" then
+    if r.state ~= "on" and r.state ~= "joining" and Mine(e.code) ~= "off" then
       r.joinAt = now + delay + i * JOIN_STEP
       i = i + 1
     end
@@ -212,6 +227,7 @@ function Room.Join(text)
   local code, kind, len = RC.Parse(text)
   if not code then return nil, ParseError(kind, len) end
   if Saved(code) then
+    States()[code] = nil   -- entering the code again: back online in that group
     TurnOn()
     local r = RT(code)
     if r.state == "fail" or r.state == "off" then Start(r) else Changed() end
@@ -233,8 +249,7 @@ function Room.Leave(code)
   end
   local list = Core.Rooms() or {}
   for i = #list, 1, -1 do if list[i].code == code then table.remove(list, i) end end
-  local hidden = Core.Get("roomHide")
-  if type(hidden) == "table" then hidden[code] = nil end
+  States()[code] = nil
   Changed()
 end
 
@@ -247,22 +262,24 @@ function Room.Rename(code, name)
   Changed()
 end
 
--- hide my place in this room, for this character only
-local function HideTable()
-  local t = Core.Get("roomHide")
-  if type(t) ~= "table" and Core.db then
-    t = {}
-    Core.db.roomHide = t
-  end
-  return t or {}
+-- my status in one group, this character only: "online" | "hide" | "off"
+function Room.State(code)
+  return Mine(code)
 end
-local function Hidden(code) return HideTable()[code] == true end
 
-function Room.SetHide(code, hide)
+function Room.SetState(code, s)
   if not Saved(code) then return end
-  HideTable()[code] = hide and true or nil
+  if s ~= "hide" and s ~= "off" then s = nil end
+  local before = Mine(code)
+  States()[code] = s
   local r = rooms[code]
-  if r then r.sendNow = true end
+  if s == "off" then
+    if r then Quit(r) end            -- out of this group's channel only
+  elseif before == "off" then
+    if Active() then Start(RT(code)) end
+  elseif r then
+    r.sendNow = true                 -- hide / show at once
+  end
   Changed()
 end
 
@@ -278,18 +295,19 @@ local function LiveCount(r)
   return n
 end
 
--- for the popup: { code, name, state = "joining"|"on"|"fail"|"off", why, count, hide }
+-- for the popup: { code, name, state = "joining"|"on"|"fail"|"off", why, count, mine, hide }
 function Room.List()
   local out = {}
   local active = Active()
   for i, e in ipairs(Core.Rooms() or {}) do
     local r = rooms[e.code]
+    local mine = Mine(e.code)
     local state = r and r.state or "off"
-    if not active then state = "off" elseif state == "off" then state = "joining" end
+    if not active or mine == "off" then state = "off" elseif state == "off" then state = "joining" end
     local why
     if state == "fail" then why = L[FAIL_TEXT[r.why] or "failUnknown"] end
-    out[i] = { code = e.code, name = NameOf(e), state = state, why = why, hide = Hidden(e.code) or nil,
-      count = (state == "on" and 1 or 0) + ((r and active) and LiveCount(r) or 0) }
+    out[i] = { code = e.code, name = NameOf(e), state = state, why = why, mine = mine, hide = mine == "hide" or nil,
+      count = (state == "on" and 1 or 0) + ((r and state ~= "off") and LiveCount(r) or 0) }
   end
   return out
 end
@@ -299,7 +317,7 @@ end
 -- ---------------------------------------------------------------------------
 -- "h" hidden, "i" in an instance, "u" no place, or "map", map, x, y
 local function MyState(e)
-  if (e and Hidden(e.code)) or P.AppearOffline() then return "h" end
+  if (e and Mine(e.code) == "hide") or P.AppearOffline() then return "h" end
   if P.InInstance() then return "i" end
   local m, x, y = P.Here()
   if not m then return "u" end
@@ -445,7 +463,7 @@ function Room.Members(code)
     state = (kind == "h" and "hidden") or (kind == "i" and "instance") or "ok",
     zone = map and P.ZoneName(map) or nil, map = map, x = x, y = y, at = GetTime() } }
   local r = rooms[e.code]
-  if not r or not Active() then return out end
+  if not r or not Active() or Mine(e.code) == "off" then return out end
   local now, others = GetTime(), {}
   for _, m in pairs(r.members) do
     if Live(m, now) then

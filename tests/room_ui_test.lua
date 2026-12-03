@@ -19,7 +19,10 @@ local function FakeRoom()
     for i, r in ipairs(rooms) do if r.code == code then table.remove(rooms, i) break end end
   end
   R.Rename = function(code, name) Rec("Rename", code, name) end
-  R.SetHide = function(code, v) Rec("SetHide", code, v) end
+  R.SetState = function(code, v)
+    Rec("SetState", code, v)
+    for _, r in ipairs(rooms) do if r.code == code then r.mine = v end end
+  end
   R.Invite = function(code) Rec("Invite", code) end
   R.Pretty = function(code) return "PRETTY-" .. code end
   return R
@@ -33,7 +36,8 @@ local function Count(name)
   return n
 end
 local function Room(code, name, state, count, hide)
-  return { code = code, name = name, state = state or "on", count = count or 1, hide = hide }
+  return { code = code, name = name, state = state or "on", count = count or 1, hide = hide,
+    mine = hide and "hide" or "online" }
 end
 
 local function Fresh(withRoom)
@@ -132,19 +136,53 @@ H.check("member_lines", d.members[1]:IsShown() and d.members[3]:IsShown()
   and d.members[2].where:GetText() == L.memberInstance and d.members[3].where:GetText() == L.memberHidden)
 H.check("detail_between_rows", select(5, d:GetPoint()) < select(5, rows[1]:GetPoint())
   and select(5, d:GetPoint()) > select(5, rows[2]:GetPoint()))
-H.check("hide_check_reflects_room", d.hideCheck:GetChecked() == false)
+-- my status in this group: its own fold, closed, the current status in its title
+local radio = d.stateRadios
+local function RadiosShown()
+  return radio.online:IsShown() or radio.hide:IsShown() or radio.off:IsShown() or radio.online.label:IsShown()
+end
+H.check("state_fold_collapsed", d.stateToggle:IsShown()
+  and d.stateToggle:GetText():find(L.myState:format(L.stateOnline), 1, true) and not RadiosShown())
+H.check("state_fold_below_members", select(5, d.stateToggle:GetPoint()) < select(5, d.members[3]:GetPoint())
+  and select(5, d.stateToggle:GetPoint()) > select(5, d.manageToggle:GetPoint()))
+H.Click(d.stateToggle)
+H.check("state_fold_opens", radio.online:IsShown() and radio.hide:IsShown() and radio.off:IsShown()
+  and radio.online:GetChecked() and not radio.hide:GetChecked() and not radio.off:GetChecked()
+  and radio.online.label:GetText() == L.stateOnline and radio.hide.label:GetText() == L.stateHide
+  and radio.off.label:GetText() == L.stateOff)
+H.Click(radio.hide)
+local st = Called("SetState")
+H.check("state_radio_calls_room", st and st[2] == "AAAA" and st[3] == "hide" and radio.hide:GetChecked()
+  and not radio.online:GetChecked() and d.stateToggle:GetText():find(L.myState:format(L.stateHide), 1, true))
+H.Click(radio.hide)   -- clicking the chosen one keeps it chosen
+H.check("state_radio_stays", radio.hide:GetChecked() and not radio.online:GetChecked())
+
+-- "all groups offline": the radios grey out but keep their choice
+C.Set("roomJoin", false)
+UI.Refresh()
+H.check("state_all_off_disabled", not radio.online:IsEnabled() and not radio.hide:IsEnabled() and not radio.off:IsEnabled()
+  and radio.hide:GetChecked() and d.stateToggle:GetText():find(L.myState:format(L.stateAllOff), 1, true))
+calls = {}
+H.Click(radio.off)
+H.check("state_all_off_ignores_click", Called("SetState") == nil)
+C.Set("roomJoin", true)
+UI.Refresh()
+H.check("state_all_on_enabled", radio.hide:IsEnabled() and radio.hide:GetChecked())
+rooms[1].mine = "online"
+H.Click(rows[1])
+H.Click(rows[1])
+H.check("state_fold_resets_per_room", not RadiosShown())
 
 -- the room's actions sit in their own fold under the members, closed by default
 local function ActionsShown()
   return d.inviteBtn:IsShown() or d.copyBtn:IsShown() or d.renameBtn:IsShown() or d.leaveBtn:IsShown()
-    or d.hideCheck:IsShown() or d.hideLabel:IsShown()
 end
 H.check("manage_fold_collapsed", d.manageToggle:IsShown() and d.manageToggle:GetText():find(L.roomManage, 1, true)
   and not ActionsShown() and d.members[1]:IsShown())
 H.check("manage_fold_below_members", select(5, d.manageToggle:GetPoint()) < select(5, d.members[3]:GetPoint()))
 H.Click(d.manageToggle)
 H.check("manage_fold_opens", d.inviteBtn:IsShown() and d.copyBtn:IsShown() and d.renameBtn:IsShown()
-  and d.leaveBtn:IsShown() and d.hideCheck:IsShown() and d.hideLabel:IsShown())
+  and d.leaveBtn:IsShown() and d.hideCheck == nil)
 H.Click(rows[2])
 H.check("manage_fold_resets_per_room", UI.openCode == "BBBB" and not ActionsShown())
 H.Click(rows[1])
@@ -157,7 +195,8 @@ H.Click(d.manageToggle)
 H.Click(d.manageToggle)
 H.check("manage_fold_closes", not ActionsShown())
 H.Click(rows[2])
-H.check("other_row_switches", UI.openCode == "BBBB" and d.hideCheck:GetChecked() == true
+H.Click(d.stateToggle)
+H.check("other_row_switches", UI.openCode == "BBBB" and d.stateRadios.hide:GetChecked() == true
   and d.members[1].name:GetText() == "사아" and not d.members[2]:IsShown())
 H.Click(rows[2])
 H.check("same_row_collapses", UI.openCode == nil and not d:IsShown())
@@ -167,9 +206,6 @@ H.Click(rows[1])
 H.Click(d.manageToggle)
 H.Click(d.inviteBtn)
 H.check("invite_calls_room", Called("Invite") and Called("Invite")[2] == "AAAA")
-H.Click(d.hideCheck)
-local h = Called("SetHide")
-H.check("hide_calls_room", h and h[2] == "AAAA" and h[3] == true)
 H.Click(d.copyBtn)
 H.check("copy_shows_code", d.copyEdit:IsShown() and d.copyEdit:GetText() == "PRETTY-AAAA" and d.copyEdit._highlighted
   and d.copyHint:IsShown() and d.copyHint:GetText() == L.roomCopyHint)
