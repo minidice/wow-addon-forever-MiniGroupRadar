@@ -156,6 +156,22 @@ H.check("group_settings_closed_on_open", not UI.roomCheck:IsShown())
 -- a (?) beside the Group title
 H.check("plain_labels", L.optShare == "길드원에게 위치 공유" and L.optShow == "길드원 위치 보기"
   and L.myState == "내 상태: %s" and L.stateHide == "내 위치 숨기기")
+-- map dot size: one row at the bottom of the window, normal by default
+local sizes = UI.sizeButtons
+local function Gold(b) local r, g, bl = b.label:GetTextColor() return r == 1 and g > 0.8 and bl == 0 end
+H.check("size_row", UI.sizeLabel:IsShown() and UI.sizeLabel:GetText() == L.dotSize and #sizes == 3
+  and sizes[1].label:GetText() == L.dotSmall and sizes[2].label:GetText() == L.dotNormal
+  and sizes[3].label:GetText() == L.dotLarge and Gold(sizes[2]) and not Gold(sizes[1]) and not Gold(sizes[3]))
+H.check("size_row_at_bottom", select(5, UI.sizeLabel:GetPoint()) < select(5, UI.settingsToggle:GetPoint()))
+H.Click(sizes[3])
+H.check("size_large_saved", C.Get("dotScale") == 1.25 and Gold(sizes[3]) and not Gold(sizes[2]))
+H.Click(sizes[1])
+H.check("size_small_saved", C.Get("dotScale") == 0.8 and Gold(sizes[1]))
+H.Click(sizes[2])
+H.check("size_normal_saved", C.Get("dotScale") == 1 and Gold(sizes[2]))
+H.Click(UI.groupHeader); H.Click(UI.guildHeader)
+H.check("size_row_when_folded", UI.sizeLabel:IsShown() and sizes[2]:IsShown())
+H.Click(UI.groupHeader); H.Click(UI.guildHeader)
 local help = UI.groupHelp
 H.check("group_help_shown", help and help:IsShown() and help:GetText() == "(?)")
 help._scripts.OnEnter(help)

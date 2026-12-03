@@ -87,20 +87,21 @@ local pinG
 for _, pin in ipairs(pins) do if pin.data.name == "Gamma" then pinG = pin end end
 local px, py = pinG:GetPosition()
 H.check("pin_position", Near(px, 0.2) and Near(py, 0.3))
--- the class dot is the game's class colour, shaded round: lighter at the top, darker at the bottom
+-- the class dot is the game's class colour, lightly shaded round: a little lighter at the top
 local grad = pinG.dot._gradient
 local mage = RAID_CLASS_COLORS.MAGE
-H.check("pin_class_colour", grad and grad[1] == "VERTICAL" and Near(grad[3][1], math.min(1, mage.r * 1.2))
-  and Near(grad[2][3], mage.b * 0.72) and grad[3][2] > grad[2][2])
+H.check("pin_class_colour", grad and grad[1] == "VERTICAL" and Near(grad[3][1], math.min(1, mage.r * 1.1))
+  and Near(grad[2][3], mage.b * 0.9) and grad[3][2] > grad[2][2])
 local pinE
 for _, pin in ipairs(pins) do if pin.data.name == "Epsilon" then pinE = pin end end
--- party first: the game's party dot is 11 px, so group dots stay a little larger (15) and guild dots
--- a little smaller (13) and slightly faded. Group and guild are told apart by shape: a circle and a diamond.
-H.check("group_circle_15", pinG:GetWidth() == 15 and Near(pinG.outline:GetWidth(), 15) and pinG.ring:IsShown()
-  and (pinG.ring._rotation or 0) == 0 and pinG:GetAlpha() == 1)
-H.check("guild_diamond_faded", pinE:GetWidth() == 13 and pinE.ring:IsShown()
+-- readable at real size: group 18, guild 16, the class colour filling most of the dot (15 of 22) with a
+-- thin ring around it. Group and guild are told apart by shape: a circle and a diamond.
+H.check("group_circle_18", pinG:GetWidth() == 18 and Near(pinG.outline:GetWidth(), 18) and pinG.ring:IsShown()
+  and (pinG.ring._rotation or 0) == 0 and pinG:GetAlpha() == 1 and Near(pinG.dot:GetWidth(), 15 * 18 / 22)
+  and pinG.sep == nil and pinG.shine == nil)
+H.check("guild_diamond_16", pinE:GetWidth() == 16 and pinE.ring:IsShown()
   and pinE.ring:GetTexture() ~= pinG.ring:GetTexture() and Near(pinE.ring._rotation, math.pi / 4)
-  and Near(pinE:GetAlpha(), 0.85))
+  and pinE:GetAlpha() == 1)
 -- one light gold ring for both, bright enough to stand off the map art
 H.check("ring_one_gold", pinG.ring._vertex[1] > 0.9 and pinG.ring._vertex[2] > 0.8 and pinG.ring._vertex[3] < 0.5
   and pinG.shadow:IsShown()
@@ -110,6 +111,19 @@ local printed = #H.printed
 SlashCmdList.MINIGROUPRADAR("style 1")
 H.check("no_style_command", C.DEFAULTS.dotStyle == nil and #H.printed == printed and L.styleUsage == nil
   and pinG.star == nil)
+-- the dot size setting scales both and redraws the open map
+local function Pin(name)
+  for _, pin in ipairs(WorldMapFrame.pins) do if pin.data.name == name then return pin end end
+end
+H.check("dot_scale_default", C.Get("dotScale") == 1)
+C.Set("dotScale", 1.25)
+H.check("dot_scale_large", Near(Pin("Gamma"):GetWidth(), 22.5) and Near(Pin("Epsilon"):GetWidth(), 20))
+C.Set("dotScale", 0.8)
+H.check("dot_scale_small", Near(Pin("Gamma"):GetWidth(), 14.4) and Near(Pin("Epsilon"):GetWidth(), 12.8))
+C.Set("dotScale", "junk")
+H.check("dot_scale_bad_value", Near(Pin("Gamma"):GetWidth(), 18))
+C.Set("dotScale", 1)
+pinG, pinE = Pin("Gamma"), Pin("Epsilon")
 
 -- the tooltip
 pinG._scripts.OnEnter(pinG)

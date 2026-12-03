@@ -106,6 +106,15 @@ end
 
 local Layout
 
+-- the chosen map dot size in gold, the others grey
+local SIZES = { { 0.8, "dotSmall" }, { 1, "dotNormal" }, { 1.25, "dotLarge" } }
+local function SyncSizes()
+  local now = ns.Pins and ns.Pins.Scale and ns.Pins.Scale() or Core.Get("dotScale")
+  for _, b in ipairs(UI.sizeButtons or {}) do
+    if b.value == now then b.label:SetTextColor(1, 0.82, 0) else b.label:SetTextColor(0.6, 0.6, 0.6) end
+  end
+end
+
 -- ---------------------------------------------------------------------------
 -- Room section. Talks to rooms only through ns.Room (Room.lua, a later plan):
 --   MAX, List(), Members(code), Create(), Join(text), Leave(code), Rename(code, name),
@@ -686,6 +695,20 @@ function Layout()
     end
   end
 
+  -- ---- map dot size ---- (for group and guild dots alike, so below both parts)
+  UI.sizeDivider:ClearAllPoints()
+  UI.sizeDivider:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, y - 4)
+  UI.sizeDivider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, y - 4)
+  y = y - 10
+  Place(UI.sizeLabel, PAD, y - 2)
+  local x = PAD + UI.sizeLabel:GetStringWidth() + 6
+  for _, b in ipairs(UI.sizeButtons) do
+    Place(b, x, y)
+    x = x + b:GetWidth() + 2
+  end
+  SyncSizes()
+  y = y - 18
+
   frame:SetHeight(-y + PAD)
 end
 
@@ -787,6 +810,29 @@ local function Create()
   UI.blockedText = Font(frame, "GameFontDisableSmall")
   UI.blockedText:SetJustifyH("LEFT")
   UI.blockedText:SetWidth(W - 2 * PAD - 8)
+
+  -- map dot size: Small / Normal / Large
+  UI.sizeDivider = frame:CreateTexture(nil, "ARTWORK")
+  UI.sizeDivider:SetColorTexture(1, 1, 1, 0.15)
+  UI.sizeDivider:SetHeight(1)
+  UI.sizeLabel = Font(frame, "GameFontNormalSmall")
+  UI.sizeLabel:SetText(L.dotSize)
+  UI.sizeButtons = {}
+  for i, opt in ipairs(SIZES) do
+    local b = CreateFrame("Button", nil, frame)
+    b.value = opt[1]
+    b.label = Font(b)
+    b.label:SetText(L[opt[2]])
+    b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b:SetSize(b.label:GetStringWidth() + 10, 16)
+    b:SetScript("OnClick", function(self)
+      Core.Set("dotScale", self.value)
+      SyncSizes()
+    end)
+    b:SetScript("OnEnter", function(self) self.label:SetTextColor(1, 1, 1) end)
+    b:SetScript("OnLeave", SyncSizes)
+    UI.sizeButtons[i] = b
+  end
 
   ApplyPosition()
   Layout()

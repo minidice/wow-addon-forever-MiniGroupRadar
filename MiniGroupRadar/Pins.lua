@@ -12,18 +12,22 @@ local REFRESH = 2   -- seconds between redraws while the map is open (people mov
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"   -- a built-in white disc
 local SQUARE = "Interface\\Buttons\\WHITE8X8"                       -- turned 45 degrees: a diamond
 local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"    -- the game's raid-marker star
-local DARK = { 0.11, 0.086, 0.063, 0.92 }    -- outline and the line between ring and dot
+local DARK = { 0.11, 0.086, 0.063, 0.92 }    -- outline
 local GOLD = { 0.95, 0.82, 0.45 }            -- every ring, light enough to stand off the map art
 local TIP = { group = { 0.33, 0.66, 0.76 }, guild = { 0.44, 0.7, 0.44 } }   -- tooltip text only
 
--- Party first: the game draws party members as 11 px dots, so ours stay close to that size.
--- Group: a ringed circle, 15 px. Guild: a ringed diamond, 13 px, a little faded. Shapes, not colours,
--- tell them apart.
--- Sizes below are drawn for 22 and scaled down to these.
+-- Readable at real size, still close to the game's 11 px party dots: group a ringed circle (18 px),
+-- guild a ringed diamond (16 px); shapes, not colours, tell them apart. The class colour fills most of
+-- the dot. Lengths below are drawn for 22 and scaled to the size; the dotScale setting scales it all.
 local LOOK = {
-  group = { diamond = false, size = 15, alpha = 1 },
-  guild = { diamond = true, size = 13, alpha = 0.85 },
+  group = { diamond = false, size = 18 },
+  guild = { diamond = true, size = 16 },
 }
+local SCALES = { [0.8] = true, [1] = true, [1.25] = true }   -- small, normal, large
+function Pins.Scale()
+  local v = Core.Get("dotScale")
+  return SCALES[v] and v or 1
+end
 local function Look(kind) return LOOK[kind] or LOOK.guild end
 Pins.Look = Look
 local SOURCE = {
@@ -158,13 +162,11 @@ function Pin:OnLoad()
   self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
   self:SetScalingLimits(1, 1.0, 1.2)
   self:SetSize(22, 22)
-  -- back to front: shadow, dark outline, ring, dark line, the class dot (shaded round), its shine
+  -- back to front: shadow, dark outline, ring, the class dot (lightly shaded round)
   self.shadow = Layer(self, "BACKGROUND")
   self.outline = Layer(self, "BORDER", 0)
   self.ring = Layer(self, "BORDER", 1)
-  self.sep = Layer(self, "BORDER", 2)
   self.dot = Layer(self, "ARTWORK", 0)
-  self.shine = Layer(self, "ARTWORK", 1)
   -- (the map hooks OnEnter/OnLeave to OnMouseEnter/OnMouseLeave itself, and refuses pins that set them)
   if self.EnableMouseMotion then self:EnableMouseMotion(true) else self:EnableMouse(true) end
 end
@@ -178,35 +180,28 @@ function Pin:SetPassThroughButtons() end
 
 function Pin:Paint(data)
   local look = Look(data.kind)
-  local s = look.size / 22
+  local size = look.size * Pins.Scale()
+  local s = size / 22
   local diamond = look.diamond
-  local outer = 22
-  self:SetSize(look.size, look.size)
-  self:SetAlpha(look.alpha)
-  -- frame: a disc, or a square turned 45 degrees (the same reach: 28 corner to corner)
-  for _, t in ipairs({ self.shadow, self.outline, self.ring, self.sep }) do
+  self:SetSize(size, size)
+  -- frame: a disc, or a square turned 45 degrees (corner to corner 1.27 times the disc)
+  for _, t in ipairs({ self.shadow, self.outline, self.ring }) do
     t:SetTexture(diamond and SQUARE or CIRCLE)
     t:SetRotation(diamond and math.pi / 4 or 0)
   end
   local k = diamond and 0.9 or 1
-  Place(self.shadow, (outer + 1) * k * s, 1.5 * s, -2 * s)
+  Place(self.shadow, 23 * k * s, 1.2 * s, -1.6 * s)
   self.shadow:SetVertexColor(0, 0, 0, 0.43)
-  Place(self.outline, outer * k * s)
+  Place(self.outline, 22 * k * s)
   self.outline:SetVertexColor(DARK[1], DARK[2], DARK[3], DARK[4])
-  Place(self.ring, 20 * k * s)
+  Place(self.ring, 19 * k * s)
   self.ring:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
-  Place(self.sep, 14 * k * s)
-  self.sep:SetVertexColor(DARK[1], DARK[2], DARK[3], DARK[4])
-  -- the class dot: the game's class colour, lit from the top-left like the shadow says
+  -- the class dot: the game's class colour, a little lighter at the top (lit like the shadow says)
   local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[data.class or ""]
   local r, g, b = 0.8, 0.8, 0.8
   if c then r, g, b = c.r, c.g, c.b end
-  Place(self.dot, 12 * s)
-  Gradient(self.dot, { math.min(1, r * 1.2), math.min(1, g * 1.2), math.min(1, b * 1.2) }, { r * 0.72, g * 0.72, b * 0.72 })
-  self.shine:SetSize(4.4 * s, 3.2 * s)
-  self.shine:ClearAllPoints()
-  self.shine:SetPoint("CENTER", self, "CENTER", -1.6 * s, 2.8 * s)
-  self.shine:SetVertexColor(1, 1, 1, 0.35)
+  Place(self.dot, 15 * s)
+  Gradient(self.dot, { math.min(1, r * 1.1), math.min(1, g * 1.1), math.min(1, b * 1.1) }, { r * 0.9, g * 0.9, b * 0.9 })
 end
 
 function Pin:OnAcquired(data, x, y)
@@ -279,6 +274,7 @@ local function Attach()
   WorldMapFrame:AddDataProvider(provider)
 end
 Core.OnLogin(Attach)
+Core.On("dotScale", function() if attached and WorldMapFrame:IsShown() then Refresh() end end)
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")   -- (should the world map load after us)

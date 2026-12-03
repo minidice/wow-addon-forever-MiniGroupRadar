@@ -13,6 +13,7 @@ Core.DEFAULTS = {
   minimapAngle = 225,   -- minimap button angle in degrees
   foldGroup = false,    -- the window's group part folded away
   foldGuild = false,    -- the window's guild part folded away
+  dotScale = 1,         -- map dot size: 0.8 small, 1 normal, 1.25 large (Pins.lua)
   -- framePos = nil     -- popup position { point, x, y }
 }
 

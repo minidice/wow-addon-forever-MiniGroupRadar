@@ -25,9 +25,10 @@
 
 **월드맵 표시**
 - 그룹 멤버와 위치를 공유하는 길드원을 게임 기본 월드맵(Leatrix Maps 포함)에 점으로 표시합니다. 지역 지도와 대륙 지도에 보입니다.
-- 점은 게임의 직업 색으로, 밝은 금색 테두리와 짙은 외곽선, 그림자, 둥근 음영이 있어 지도 위에서 또렷하면서도 지도 그림과 어울립니다.
+- 점은 게임의 직업 색이 대부분을 채우고, 얇은 금색 테두리와 짙은 외곽선, 그림자가 있어 실제 크기에서도 또렷하면서 지도 그림과 어울립니다.
 - 그룹과 길드는 색이 아니라 모양으로 구분합니다. 그룹은 원, 길드는 마름모이고, 둘 다면 그룹으로 표시합니다.
-- 파티원이 먼저 보이도록 점을 게임의 파티원 점 크기에 맞췄습니다. 그룹 점은 파티원 점보다 조금 크고, 길드 점은 그보다 작고 살짝 흐립니다.
+- 크기는 게임의 파티원 점에 가깝게 맞췄습니다(그룹 18, 길드 16).
+- 창 맨 아래 "지도 점 크기"에서 작게 / 보통 / 크게를 고를 수 있습니다(캐릭터별 저장).
 - 마우스를 올리면 이름, 레벨과 직업, 지역, 속한 그룹, 길드 위치를 보낸 애드온이 나옵니다.
 - 같은 파티·공격대원은 게임이 이미 표시하므로 따로 찍지 않습니다. 지도가 열려 있는 동안 2초마다 갱신됩니다.
 
@@ -64,9 +65,10 @@
 
 **World map**
 - Group members and guild members sharing their location show as dots on the default world map (also under Leatrix Maps), on zone and continent maps.
-- The dot is the game's class colour, with a light gold ring, a dark outline, a shadow and round shading, so it stands out on the map while fitting its art.
+- The class colour fills most of the dot, with a thin gold ring, a dark outline and a shadow, so it reads clearly at real size and fits the map art.
 - Group and guild differ by shape, not colour: group members are circles, guild members diamonds; group wins when both.
-- Party members come first: the dots are sized to the game's own party dots. Group dots are a little larger than a party dot; guild dots are smaller and slightly faded.
+- Sized close to the game's own party dots (group 18, guild 16).
+- "Map dots" at the bottom of the window picks Small / Normal / Large (kept per character).
 - Hover a dot for name, level and class, zone, the groups they are in, and the addon their guild location came from.
 - Party and raid members are left out (the game shows them). Dots refresh every 2 s while the map is open.
 
