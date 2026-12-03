@@ -90,6 +90,8 @@ local methods = {
     return true
   end,
   SetSize = function(self, w, h) self._w, self._h = w, h end,
+  SetAlpha = function(self, a) self._alpha = a end,
+  GetAlpha = function(self) return self._alpha or 1 end,
   SetWidth = function(self, w) self._w = w end,
   SetHeight = function(self, h) self._h = h end,
   GetWidth = function(self) return self._w or 0 end,

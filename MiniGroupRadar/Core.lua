@@ -11,7 +11,6 @@ Core.DEFAULTS = {
   roomState = {},       -- room code -> "hide" | "off": this character's status in that group (online if absent)
   welcomed = false,     -- first-login notice already shown
   minimapAngle = 225,   -- minimap button angle in degrees
-  dotStyle = 2,         -- map dots: how group and guild differ (Pins.lua, /mgr style)
   foldGroup = false,    -- the window's group part folded away
   foldGuild = false,    -- the window's guild part folded away
   -- framePos = nil     -- popup position { point, x, y }

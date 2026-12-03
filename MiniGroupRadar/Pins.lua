@@ -16,20 +16,14 @@ local DARK = { 0.11, 0.086, 0.063, 0.92 }    -- outline and the line between rin
 local BRONZE = { 0.66, 0.57, 0.40 }          -- every ring: group and guild differ by shape, not colour
 local TIP = { group = { 0.33, 0.66, 0.76 }, guild = { 0.44, 0.7, 0.44 } }   -- tooltip text only
 
--- How group and guild differ on the map (/mgr style 1-4, a sample to choose from):
--- 1 group circle / guild diamond, 2 group ringed / guild dot only, 3 group large / guild small, 4 star on group.
--- Sizes are diameters in map pixels.
-local function Look(style, kind)
-  local look = { shape = "circle", ring = true, scale = 1, star = false }
-  if kind == "guild" then
-    if style == 1 then look.shape = "diamond"
-    elseif style == 2 then look.ring = false
-    elseif style == 3 then look.scale = 0.7 end
-  elseif style == 4 then
-    look.star = true
-  end
-  return look
-end
+-- Party first: the game draws party members as 11 px dots, so ours stay about that size and quieter.
+-- Group: a ringed circle, 13 px. Guild: a ringed diamond, 12 px, faded. Shapes, not colours, tell them apart.
+-- Sizes below are drawn for 22 and scaled down to these.
+local LOOK = {
+  group = { diamond = false, size = 13, alpha = 1 },
+  guild = { diamond = true, size = 12, alpha = 0.6 },
+}
+local function Look(kind) return LOOK[kind] or LOOK.guild end
 Pins.Look = Look
 local SOURCE = {
   UnrealWorld = "srcUnrealWorld", OpenMapLoc = "srcOpenMapLoc", MapUtils = "srcMapUtils", GMD1 = "srcGMD1",
@@ -163,15 +157,13 @@ function Pin:OnLoad()
   self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
   self:SetScalingLimits(1, 1.0, 1.2)
   self:SetSize(22, 22)
-  -- back to front: shadow, dark outline, ring, dark line, the class dot (shaded round), its shine, star
+  -- back to front: shadow, dark outline, ring, dark line, the class dot (shaded round), its shine
   self.shadow = Layer(self, "BACKGROUND")
   self.outline = Layer(self, "BORDER", 0)
   self.ring = Layer(self, "BORDER", 1)
   self.sep = Layer(self, "BORDER", 2)
   self.dot = Layer(self, "ARTWORK", 0)
   self.shine = Layer(self, "ARTWORK", 1)
-  self.star = self:CreateTexture(nil, "OVERLAY")
-  self.star:SetTexture(STAR)
   -- (the map hooks OnEnter/OnLeave to OnMouseEnter/OnMouseLeave itself, and refuses pins that set them)
   if self.EnableMouseMotion then self:EnableMouseMotion(true) else self:EnableMouse(true) end
 end
@@ -184,11 +176,12 @@ function Pin:OnMouseLeave() GameTooltip:Hide() end
 function Pin:SetPassThroughButtons() end
 
 function Pin:Paint(data)
-  local look = Look(Core.Get("dotStyle"), data.kind)
-  local s = look.scale
-  local diamond = look.shape == "diamond"
-  local outer = look.ring and 22 or 14   -- with no ring the outline hugs the dot
-  self:SetSize(22 * s, 22 * s)
+  local look = Look(data.kind)
+  local s = look.size / 22
+  local diamond = look.diamond
+  local outer = 22
+  self:SetSize(look.size, look.size)
+  self:SetAlpha(look.alpha)
   -- frame: a disc, or a square turned 45 degrees (the same reach: 28 corner to corner)
   for _, t in ipairs({ self.shadow, self.outline, self.ring, self.sep }) do
     t:SetTexture(diamond and SQUARE or CIRCLE)
@@ -203,8 +196,6 @@ function Pin:Paint(data)
   self.ring:SetVertexColor(BRONZE[1], BRONZE[2], BRONZE[3], 1)
   Place(self.sep, 14 * k * s)
   self.sep:SetVertexColor(DARK[1], DARK[2], DARK[3], DARK[4])
-  self.ring:SetShown(look.ring)
-  self.sep:SetShown(look.ring)
   -- the class dot: the game's class colour, lit from the top-left like the shadow says
   local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[data.class or ""]
   local r, g, b = 0.8, 0.8, 0.8
@@ -215,8 +206,6 @@ function Pin:Paint(data)
   self.shine:ClearAllPoints()
   self.shine:SetPoint("CENTER", self, "CENTER", -1.6 * s, 2.8 * s)
   self.shine:SetVertexColor(1, 1, 1, 0.35)
-  Place(self.star, 10, 8, 8)
-  self.star:SetShown(look.star)
 end
 
 function Pin:OnAcquired(data, x, y)
@@ -289,7 +278,6 @@ local function Attach()
   WorldMapFrame:AddDataProvider(provider)
 end
 Core.OnLogin(Attach)
-Core.On("dotStyle", function() if attached and WorldMapFrame:IsShown() then Refresh() end end)
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")   -- (should the world map load after us)
