@@ -13,15 +13,16 @@ local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"   -- a built-i
 local SQUARE = "Interface\\Buttons\\WHITE8X8"                       -- turned 45 degrees: a diamond
 local STAR = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"    -- the game's raid-marker star
 local DARK = { 0.11, 0.086, 0.063, 0.92 }    -- outline and the line between ring and dot
-local BRONZE = { 0.66, 0.57, 0.40 }          -- every ring: group and guild differ by shape, not colour
+local GOLD = { 0.95, 0.82, 0.45 }            -- every ring, light enough to stand off the map art
 local TIP = { group = { 0.33, 0.66, 0.76 }, guild = { 0.44, 0.7, 0.44 } }   -- tooltip text only
 
--- Party first: the game draws party members as 11 px dots, so ours stay about that size and quieter.
--- Group: a ringed circle, 13 px. Guild: a ringed diamond, 12 px, faded. Shapes, not colours, tell them apart.
+-- Party first: the game draws party members as 11 px dots, so ours stay close to that size.
+-- Group: a ringed circle, 15 px. Guild: a ringed diamond, 13 px, a little faded. Shapes, not colours,
+-- tell them apart.
 -- Sizes below are drawn for 22 and scaled down to these.
 local LOOK = {
-  group = { diamond = false, size = 13, alpha = 1 },
-  guild = { diamond = true, size = 12, alpha = 0.6 },
+  group = { diamond = false, size = 15, alpha = 1 },
+  guild = { diamond = true, size = 13, alpha = 0.85 },
 }
 local function Look(kind) return LOOK[kind] or LOOK.guild end
 Pins.Look = Look
@@ -193,7 +194,7 @@ function Pin:Paint(data)
   Place(self.outline, outer * k * s)
   self.outline:SetVertexColor(DARK[1], DARK[2], DARK[3], DARK[4])
   Place(self.ring, 20 * k * s)
-  self.ring:SetVertexColor(BRONZE[1], BRONZE[2], BRONZE[3], 1)
+  self.ring:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
   Place(self.sep, 14 * k * s)
   self.sep:SetVertexColor(DARK[1], DARK[2], DARK[3], DARK[4])
   -- the class dot: the game's class colour, lit from the top-left like the shadow says

@@ -94,14 +94,16 @@ H.check("pin_class_colour", grad and grad[1] == "VERTICAL" and Near(grad[3][1], 
   and Near(grad[2][3], mage.b * 0.72) and grad[3][2] > grad[2][2])
 local pinE
 for _, pin in ipairs(pins) do if pin.data.name == "Epsilon" then pinE = pin end end
--- party first: the game's party dot is 11 px, so group dots stay about that size (13) and guild dots a
--- little smaller (12) and faded. Group and guild are told apart by shape: a circle and a diamond.
-H.check("group_circle_13", pinG:GetWidth() == 13 and pinG.outline:GetWidth() == 13 and pinG.ring:IsShown()
+-- party first: the game's party dot is 11 px, so group dots stay a little larger (15) and guild dots
+-- a little smaller (13) and slightly faded. Group and guild are told apart by shape: a circle and a diamond.
+H.check("group_circle_15", pinG:GetWidth() == 15 and Near(pinG.outline:GetWidth(), 15) and pinG.ring:IsShown()
   and (pinG.ring._rotation or 0) == 0 and pinG:GetAlpha() == 1)
-H.check("guild_diamond_faded", pinE:GetWidth() == 12 and pinE.ring:IsShown()
+H.check("guild_diamond_faded", pinE:GetWidth() == 13 and pinE.ring:IsShown()
   and pinE.ring:GetTexture() ~= pinG.ring:GetTexture() and Near(pinE.ring._rotation, math.pi / 4)
-  and Near(pinE:GetAlpha(), 0.6))
-H.check("ring_one_bronze", pinG.ring._vertex[1] > pinG.ring._vertex[3] and pinG.shadow:IsShown()
+  and Near(pinE:GetAlpha(), 0.85))
+-- one light gold ring for both, bright enough to stand off the map art
+H.check("ring_one_gold", pinG.ring._vertex[1] > 0.9 and pinG.ring._vertex[2] > 0.8 and pinG.ring._vertex[3] < 0.5
+  and pinG.shadow:IsShown()
   and Near(pinE.ring._vertex[1], pinG.ring._vertex[1]) and Near(pinE.ring._vertex[3], pinG.ring._vertex[3]))
 -- one look only: no style setting, no star
 local printed = #H.printed
