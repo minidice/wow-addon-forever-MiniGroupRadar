@@ -157,17 +157,22 @@ H.check("state_radio_calls_room", st and st[2] == "AAAA" and st[3] == "hide" and
 H.Click(radio.hide)   -- clicking the chosen one keeps it chosen
 H.check("state_radio_stays", radio.hide:GetChecked() and not radio.online:GetChecked())
 
--- "all groups offline": the radios grey out but keep their choice
+-- "all groups offline": the radios only look off (grey) and keep their choice; they can still be changed
 C.Set("roomJoin", false)
 UI.Refresh()
-H.check("state_all_off_disabled", not radio.online:IsEnabled() and not radio.hide:IsEnabled() and not radio.off:IsEnabled()
+H.check("state_all_off_looks_off", radio.online:IsEnabled() and radio.hide:IsEnabled() and radio.off:IsEnabled()
+  and select(1, radio.hide.label:GetTextColor()) < 0.6
   and radio.hide:GetChecked() and d.stateToggle:GetText():find(L.myState:format(L.stateAllOff), 1, true))
 calls = {}
 H.Click(radio.off)
-H.check("state_all_off_ignores_click", Called("SetState") == nil)
+st = Called("SetState")
+H.check("state_all_off_changes_ahead", st and st[2] == "AAAA" and st[3] == "off" and radio.off:GetChecked()
+  and not radio.hide:GetChecked() and select(1, radio.off.label:GetTextColor()) < 0.6)
+H.Click(radio.hide)
 C.Set("roomJoin", true)
 UI.Refresh()
-H.check("state_all_on_enabled", radio.hide:IsEnabled() and radio.hide:GetChecked())
+H.check("state_all_on_enabled", radio.hide:IsEnabled() and radio.hide:GetChecked()
+  and select(1, radio.hide.label:GetTextColor()) == 1)
 rooms[1].mine = "online"
 H.Click(rows[1])
 H.Click(rows[1])

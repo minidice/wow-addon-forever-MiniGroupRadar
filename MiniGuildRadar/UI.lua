@@ -263,8 +263,8 @@ local function CreateDetail()
     rb.label:SetText(L[STATE_TEXT[which]])
     rb.label:SetPoint("LEFT", rb, "RIGHT", 4, 0)
     rb:SetScript("OnClick", function(self)
-      -- greyed out while "all groups offline" is on: the choice waits for it to be turned off
-      if ns.Room and UI.openCode and Core.Get("roomJoin") ~= false then ns.Room.SetState(UI.openCode, self.which) end
+      -- still clickable while "all groups offline" is on: the choice is saved and applies once it is turned off
+      if ns.Room and UI.openCode then ns.Room.SetState(UI.openCode, self.which) end
       Layout()
     end)
     d.stateRadios[which] = rb
@@ -344,7 +344,7 @@ local function LayoutDetail(room)
   for i = #list + 1, #d.members do d.members[i]:Hide() end
   y = y - 4
 
-  -- my status: the title shows it; the radios keep the choice but grey out while all groups are offline
+  -- my status: the title shows it; while all groups are offline the radios only look grey and can be set ahead
   local mine = room.mine or "online"
   local allOff = Core.Get("roomJoin") == false
   d.stateToggle:SetText((UI.stateExpanded and MINUS or PLUS)
@@ -354,7 +354,6 @@ local function LayoutDetail(room)
   for _, which in ipairs(STATES) do
     local rb = d.stateRadios[which]
     rb:SetChecked(which == mine)
-    rb:SetEnabled(not allOff)
     if allOff then rb.label:SetTextColor(0.5, 0.5, 0.5) else rb.label:SetTextColor(1, 1, 1) end
     rb:SetShown(UI.stateExpanded)
     rb.label:SetShown(UI.stateExpanded)

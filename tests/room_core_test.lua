@@ -195,6 +195,19 @@ H.Advance(2)
 H.check("all_on_restores_states", #H.joined == joins + 1 and H.joined[#H.joined][1] == chan
   and R.List()[1].mine == "hide" and R.List()[2].state == "off")
 
+-- a status changed while all groups are offline waits, then applies when they come back
+C.Set("roomJoin", false)
+joins = #H.joined
+R.SetState(VALID, "hide")
+H.Advance(10)
+H.check("state_change_while_all_off_waits", #H.joined == joins and R.List()[2].state == "off"
+  and R.List()[2].mine == "hide")
+C.Set("roomJoin", true)
+H.Advance(4)
+H.check("state_change_applies_on_return", #H.joined >= joins + 2 and R.List()[2].mine == "hide"
+  and R.List()[2].state ~= "off")
+R.SetState(VALID, "off")
+
 -- entering a code for a group I set offline brings it back online
 R.Join(VALID)
 H.check("join_brings_online", R.List()[2].mine == "online" and R.List()[2].state == "joining")
