@@ -342,7 +342,9 @@ local function LayoutDetail(room)
 end
 
 local function HideRoomWidgets()
-  for _, w in ipairs({ UI.createBtn, UI.codeLabel, UI.codeEdit, UI.joinBtn, UI.status, UI.detail }) do w:Hide() end
+  for _, w in ipairs({ UI.roomToggle, UI.createBtn, UI.codeLabel, UI.codeEdit, UI.joinBtn, UI.status, UI.detail }) do
+    w:Hide()
+  end
   for _, r in ipairs(UI.roomRows) do r:Hide() end
 end
 
@@ -368,25 +370,6 @@ local function LayoutRooms(y)
     if not found then UI.openCode, UI.detailMode = nil, nil end
   end
 
-  -- create / join (hidden when the room limit is reached)
-  local room = #list < (Room.MAX or 5)
-  for _, w in ipairs({ UI.createBtn, UI.codeLabel, UI.codeEdit, UI.joinBtn }) do w:SetShown(room) end
-  if room then
-    Place(UI.createBtn, PAD, y)
-    y = y - BTN_H - 4
-    Place(UI.codeLabel, PAD, y - 5)
-    UI.codeEdit:ClearAllPoints()
-    UI.codeEdit:SetPoint("LEFT", UI.codeLabel, "RIGHT", 8, 0)
-    Place(UI.joinBtn, W - PAD - 56, y)
-    y = y - BTN_H - 4
-  end
-  UI.status:SetShown(UI.statusText ~= nil)
-  if UI.statusText then
-    UI.status:SetText(UI.statusText)
-    Place(UI.status, PAD, y)
-    y = y - UI.status:GetStringHeight() - 4
-  end
-
   -- joined rooms; the open one shows its details right below its row
   UI.detail:Hide()
   for i, r in ipairs(list) do
@@ -409,10 +392,59 @@ local function LayoutRooms(y)
     end
   end
   for i = #list + 1, #UI.roomRows do UI.roomRows[i]:Hide() end
+  if #list > 0 then y = y - 4 end
+
+  -- create / join: its own fold below the rooms (gone when the room limit is reached).
+  -- Closed on every open like settings; open by itself while there are no rooms.
+  local canAdd = #list < (Room.MAX or 5)
+  local open = canAdd and (UI.roomExpanded == true or (UI.roomExpanded == nil and #list == 0))
+  UI.roomOpen = open
+  UI.roomToggle:SetShown(canAdd)
+  for _, w in ipairs({ UI.createBtn, UI.codeLabel, UI.codeEdit, UI.joinBtn }) do w:SetShown(open) end
+  if canAdd then
+    UI.roomToggle:SetText((open and MINUS or PLUS) .. L.roomSection)
+    Place(UI.roomToggle, PAD, y)
+    y = y - 18
+  end
+  if open then
+    Place(UI.createBtn, PAD, y)
+    y = y - BTN_H - 4
+    Place(UI.codeLabel, PAD, y - 5)
+    UI.codeEdit:ClearAllPoints()
+    UI.codeEdit:SetPoint("LEFT", UI.codeLabel, "RIGHT", 8, 0)
+    Place(UI.joinBtn, W - PAD - 56, y)
+    y = y - BTN_H - 4
+  end
+  UI.status:SetShown(UI.statusText ~= nil)
+  if UI.statusText then
+    UI.status:SetText(UI.statusText)
+    Place(UI.status, PAD, y)
+    y = y - UI.status:GetStringHeight() - 4
+  end
   return y - 2
 end
 
+-- "+ text" / "- text" heading that opens and closes a section
+local function FoldButton(text, onClick)
+  local b = CreateFrame("Button", nil, frame)
+  b:SetSize(W - 2 * PAD, 16)
+  b:SetNormalFontObject(GameFontNormalSmall)
+  b:SetHighlightFontObject(GameFontHighlightSmall)
+  b:SetScript("OnClick", onClick)
+  b:SetText(PLUS .. text)   -- the button's font string exists only after SetText
+  local fs = b:GetFontString()
+  if fs then
+    fs:ClearAllPoints()
+    fs:SetPoint("LEFT", b, "LEFT", 0, 0)
+  end
+  return b
+end
+
 local function CreateRoomWidgets()
+  UI.roomToggle = FoldButton(L.roomSection, function()
+    UI.roomExpanded = not UI.roomOpen
+    Layout()
+  end)
   UI.roomsBlocked = Font(frame, "GameFontDisableSmall")
   UI.roomsBlocked:SetJustifyH("LEFT")
   UI.roomsBlocked:SetWidth(INNER)
@@ -539,21 +571,10 @@ local function Create()
   UI.divider:SetColorTexture(1, 1, 1, 0.15)
   UI.divider:SetHeight(1)
 
-  local toggle = CreateFrame("Button", nil, frame)
-  toggle:SetSize(W - 2 * PAD, 16)
-  toggle:SetNormalFontObject(GameFontNormalSmall)
-  toggle:SetHighlightFontObject(GameFontHighlightSmall)
-  toggle:SetScript("OnClick", function()
+  UI.settingsToggle = FoldButton(L.settings, function()
     UI.expanded = not UI.expanded
     Layout()
   end)
-  UI.settingsToggle = toggle
-  toggle:SetText(PLUS .. L.settings)   -- the button's font string exists only after SetText
-  local fs = toggle:GetFontString()
-  if fs then
-    fs:ClearAllPoints()
-    fs:SetPoint("LEFT", toggle, "LEFT", 0, 0)
-  end
 
   UI.shareCheck = CheckBox("guildShare", L.optShare)
   UI.showCheck = CheckBox("guildShow", L.optShow)
@@ -570,6 +591,7 @@ end
 function UI.Open(opts)
   Create()
   UI.expanded = (opts and opts.expanded) and true or false
+  UI.roomExpanded = nil   -- create / join: closed, unless there are no rooms yet
   UI.showNotice = (opts and opts.notice) and true or false
   frame:Show()
   Layout()
@@ -595,6 +617,7 @@ function UI.OpenWithCode(code)
     return
   end
   UI.statusText = nil
+  UI.roomExpanded = true
   UI.codeEdit:SetText(Room.Pretty(code))
   UI.codeEdit:SetFocus()
   Layout()

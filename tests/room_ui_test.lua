@@ -78,6 +78,12 @@ H.check("rows_match_list", rows[1]:IsShown() and rows[2]:IsShown() and rows[3]:I
   and rows[1].count:GetText() == "3" and rows[2].count:GetText() == "5" and rows[1].code == "AAAA")
 H.check("row_dots_differ", rows[1].dot:GetTexture() ~= rows[2].dot:GetTexture()
   and rows[2].dot:GetTexture() ~= rows[3].dot:GetTexture() and rows[1].dot:GetTexture() ~= rows[3].dot:GetTexture())
+-- create / join sits in its own fold, below the rooms and above settings, closed when the window opens
+H.check("create_fold_collapsed", UI.roomToggle:IsShown() and UI.roomToggle:GetText():find(L.roomSection, 1, true)
+  and not UI.createBtn:IsShown() and not UI.codeEdit:IsShown() and not UI.joinBtn:IsShown())
+H.check("create_fold_below_rows", select(5, UI.roomToggle:GetPoint()) < select(5, rows[3]:GetPoint())
+  and select(5, UI.roomToggle:GetPoint()) > select(5, UI.settingsToggle:GetPoint()))
+H.Click(UI.roomToggle)
 H.check("create_row_shown", UI.createBtn:IsShown() and UI.codeEdit:IsShown() and UI.joinBtn:IsShown())
 H.check("rooms_above_settings", select(5, rows[3]:GetPoint()) > select(5, UI.settingsToggle:GetPoint()))
 
@@ -89,7 +95,8 @@ H.check("extra_rows_hidden", rows[2]:IsShown() and not (rows[3] and rows[3]:IsSh
 -- five rooms: create/join row hides
 rooms = { Room("A1", "1"), Room("A2", "2"), Room("A3", "3"), Room("A4", "4"), Room("A5", "5") }
 UI.Refresh()
-H.check("full_hides_create_row", not UI.createBtn:IsShown() and not UI.codeEdit:IsShown() and not UI.joinBtn:IsShown())
+H.check("full_hides_create_row", not UI.createBtn:IsShown() and not UI.codeEdit:IsShown() and not UI.joinBtn:IsShown()
+  and not UI.roomToggle:IsShown())
 table.remove(rooms, 5)
 UI.Refresh()
 H.check("four_shows_create_row", UI.createBtn:IsShown() and UI.codeEdit:IsShown())
@@ -164,6 +171,18 @@ rooms = {}
 UI.Refresh()
 H.check("vanished_room_closes", UI.openCode == nil and not d:IsShown())
 
+-- the fold: open by itself with no rooms, closed again on every new open, can be closed by hand
+UI.Close()
+UI.Open()
+H.check("create_fold_open_when_empty", UI.createBtn:IsShown() and UI.codeEdit:IsShown())
+H.Click(UI.roomToggle)
+H.check("create_fold_closes_by_hand", not UI.createBtn:IsShown())
+rooms = { Room("AAAA", "우리방") }
+H.Click(UI.roomToggle)
+UI.Close()
+UI.Open()
+H.check("create_fold_closed_on_open", not UI.createBtn:IsShown() and UI.roomToggle:IsShown())
+
 -- Refresh while closed does not touch Room
 UI.Close()
 calls = {}
@@ -194,7 +213,8 @@ H.check("fail_reason_hidden_on", UI.detail:IsShown() and not UI.detail.why:IsSho
 -- a room code from a chat link
 UI.Close()
 UI.OpenWithCode("23456789ABCDEFGR")
-H.check("open_with_code", UI.frame:IsShown() and UI.codeEdit:GetText() == "PRETTY-23456789ABCDEFGR" and UI.codeEdit:HasFocus())
+H.check("open_with_code", UI.frame:IsShown() and UI.codeEdit:GetText() == "PRETTY-23456789ABCDEFGR" and UI.codeEdit:HasFocus()
+  and UI.codeEdit:IsShown() and UI.joinBtn:IsShown())
 
 -- review #2: a link to a room I'm already in opens that room
 UI.codeEdit:SetText("")
