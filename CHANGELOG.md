@@ -16,6 +16,11 @@
 - 귓속말, 배틀넷 귓속말, 파티, 길드 채팅에 올라온 그룹 코드를 클릭해 바로 입장할 수 있습니다.
 - 입장에 실패하면 이유를 알려 줍니다: 채팅 채널 칸 부족(최대 10개), 비밀번호 오류, 차단됨.
 
+**길드 위치 공유**
+- "(캐릭터) 길드원에게 위치 공유"(기본 켜짐)가 켜져 있으면 내 위치를 길드에 보냅니다. OpenMap 형식이라 UnrealWorld, GuildHelper, MapUtils, OpenMap 계열 애드온을 쓰는 길드원의 지도에 내가 보입니다.
+- 움직이는 동안 10초, 서 있으면 60초마다 보냅니다.
+- 인스턴스 안, 배틀넷 오프라인 표시, 공유를 끈 경우에는 보내지 않고, 다른 사람 지도에서 내 위치를 지웁니다.
+
 **창과 설정**
 - 미니맵 버튼(드래그로 이동)과 `/mgr` 명령으로 창을 엽니다. `/mgr reset`은 창과 미니맵 버튼 위치를 초기화합니다.
 - 창은 그룹 / 길드 두 부분으로 나뉘고, 각각 설정 접기가 있습니다. 참여한 그룹 목록 외에는 기본으로 접혀 있습니다.
@@ -29,7 +34,7 @@
 - 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
 
 **아직 없는 것**
-- 길드원 위치 공유와 지도 표시는 다음 버전에서 추가됩니다. 길드 설정은 미리 들어 있습니다.
+- 길드원 위치를 받아 지도에 표시하는 기능은 다음 버전에서 추가됩니다.
 
 ### English
 
@@ -42,6 +47,11 @@
 - Group actions: invite in chat (a link that opens the join prompt when clicked), copy code, rename (shared with the group), leave.
 - Click a group code posted in whispers, Battle.net whispers, party or guild chat to join.
 - A failed join tells you why: no free chat channel slot (max 10), wrong password, or banned.
+
+**Guild location sharing**
+- With "(Character) Share my location with the guild" on (the default), your location goes to your guild in the OpenMap format, so guild members using UnrealWorld, GuildHelper, MapUtils or OpenMap-compatible addons see you on their maps.
+- Sent every 10 s while you move, every 60 s while you stand still.
+- Not sent inside instances, while appearing offline on Battle.net, or with sharing off; your marker is then removed from others' maps.
 
 **Window and settings**
 - Open the window from the minimap button (drag to move) or `/mgr`. `/mgr reset` resets the window and minimap button positions.
@@ -56,4 +66,4 @@
 - Korean and English. Other client languages show English.
 
 **Not yet**
-- Guild member location sharing and map display come in a later version. The guild settings are already in place.
+- Receiving guild members' locations and showing them on the map come in a later version.

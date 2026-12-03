@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: MiniGroupRadar
 ## Title-koKR: 미니 그룹 레이더
-## Notes: Share locations in UnrealWorld-compatible groups, without replacing your world map. /mgr
-## Notes-koKR: UnrealWorld 호환 그룹 위치 공유. 월드맵은 그대로 둡니다. /mgr
+## Notes: Share locations in UnrealWorld-compatible groups and with your guild, without replacing your world map. /mgr
+## Notes-koKR: UnrealWorld 호환 그룹 위치 공유 + 길드 위치 공유. 월드맵은 그대로 둡니다. /mgr
 ## Author: minidice
 ## Version: 1.0.0
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
@@ -14,5 +14,6 @@ Core.lua
 RoomCode.lua
 Player.lua
 Room.lua
+Guild.lua
 Minimap.lua
 UI.lua

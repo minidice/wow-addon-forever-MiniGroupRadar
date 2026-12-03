@@ -11,9 +11,9 @@ H = {
   failures = 0,
   count = 0,
 }
-H.ALL = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Room.lua", "Minimap.lua", "UI.lua" }
+H.ALL = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Room.lua", "Guild.lua", "Minimap.lua", "UI.lua" }
 -- everything but the real Room.lua, for tests that seed a fake ns.Room
-H.NO_ROOM = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Minimap.lua", "UI.lua" }
+H.NO_ROOM = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Guild.lua", "Minimap.lua", "UI.lua" }
 H.now = 1000
 H.serverTime = 1700000000
 H.rand = 0.5

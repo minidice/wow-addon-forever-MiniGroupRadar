@@ -324,12 +324,6 @@ local function MyState(e)
   return "map", m, x, y
 end
 
-local function MyClassLevel()
-  local _, class = UnitClass("player")
-  class = type(class) == "string" and class or ""
-  return class, tonumber(UnitLevel("player")) or 0
-end
-
 -- every 10 s while moving, every 60 s standing still or unchanged, at once when asked (sendNow)
 local function Tick(r)
   if r.state ~= "on" then return end
@@ -342,7 +336,7 @@ local function Tick(r)
   elseif not r.sendNow and last.kind == kind and now - last.at < STILL_EVERY then
     return
   end
-  local class, level = MyClassLevel()
+  local class, level = P.ClassLevel()
   local text
   if kind == "map" then
     text = ("R1\t%d\t%.4f\t%.4f\t%s\t%d"):format(m, x, y, class, level)
@@ -458,7 +452,7 @@ function Room.Members(code)
   local e = Saved(code)
   if not e then return {} end
   local kind, map, x, y = MyState(e)
-  local class, level = MyClassLevel()
+  local class, level = P.ClassLevel()
   local out = { { me = true, name = P.Shown(), class = class, level = level,
     state = (kind == "h" and "hidden") or (kind == "i" and "instance") or "ok",
     zone = map and P.ZoneName(map) or nil, map = map, x = x, y = y, at = GetTime() } }

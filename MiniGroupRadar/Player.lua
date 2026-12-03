@@ -65,6 +65,13 @@ function P.Here()
   return best, x, y
 end
 
+-- my class file name ("HUNTER") and level, as the location messages carry them
+function P.ClassLevel()
+  local _, class = UnitClass("player")
+  class = type(class) == "string" and class or ""
+  return class, tonumber(UnitLevel("player")) or 0
+end
+
 -- Battle.net "Appear Offline": rooms then show me as hidden. Checked at most every 5 s.
 local offline = { at = -math.huge, on = false }
 function P.AppearOffline()

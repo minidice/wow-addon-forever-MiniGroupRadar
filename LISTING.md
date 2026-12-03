@@ -7,10 +7,10 @@ CurseForge, Wago 등에 붙여 넣을 요약과 설명입니다. 변경 내역�
 ## 요약 (Summary)
 
 **한국어**
-> UnrealWorld 친구 방과 호환되는 그룹 위치 공유. 쓰던 월드맵은 그대로 둡니다.
+> UnrealWorld 친구 방과 호환되는 그룹 위치 공유 + 길드 위치 공유. 쓰던 월드맵은 그대로 둡니다.
 
 **English**
-> Share locations in UnrealWorld-compatible groups while keeping your own world map.
+> Share locations in UnrealWorld-compatible groups and with your guild, while keeping your own world map.
 
 ---
 
@@ -33,6 +33,9 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 - **(캐릭터) 모든 그룹 오프라인**: 이 캐릭터는 어떤 그룹에도 접속하지 않습니다. 켜 둔 동안에도 그룹별 상태를 미리 바꿔 둘 수 있고, 끄는 순간 마지막으로 고른 상태가 적용됩니다.
 - **그룹 관리**: 채팅으로 초대, 코드 복사, 이름 변경(그룹 전체에 반영), 나가기.
 
+#### 길드 위치 공유
+"(캐릭터) 길드원에게 위치 공유"(기본 켜짐)가 켜져 있으면 내 위치를 길드에 보냅니다. 많은 애드온이 함께 쓰는 OpenMap 형식이라 UnrealWorld, GuildHelper, MapUtils, OpenMap 계열 애드온을 쓰는 길드원의 지도에 내가 보입니다. 인스턴스 안, 배틀넷 오프라인 표시, 공유를 끈 경우에는 보내지 않고 다른 사람 지도에서 내 위치를 지웁니다. 처음 접속하면 이 사실을 알려 주는 창이 한 번 열립니다.
+
 #### 초대하기
 "채팅으로 초대"를 누르면 클릭할 수 있는 그룹 링크가 채팅 입력창에 들어갑니다. 귓속말, 배틀넷 귓속말, 파티, 길드 채팅에서 링크를 받은 사람은 클릭 한 번으로 입장할 수 있습니다. 일반 채팅이나 공개 채널에 올리면 누구나 들어올 수 있으니, 귓속말이나 배틀넷 귓속말로 보내는 것을 추천합니다.
 
@@ -48,14 +51,14 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 #### 알아 둘 점
 - 그룹은 사설 채팅 채널을 씁니다. 그룹 하나가 채팅 채널 한 칸을 차지하며, 채널은 최대 10개입니다.
 - 사설 채널은 진영별로 나뉘므로 다른 진영 캐릭터와는 같은 그룹을 쓸 수 없습니다.
-- 위치는 같은 규격을 쓰는 애드온(MiniGroupRadar, UnrealWorld) 사용자끼리만 보입니다.
-- 길드원 위치 공유와 지도 표시는 다음 버전에서 추가됩니다.
+- 그룹 위치는 같은 규격을 쓰는 애드온(MiniGroupRadar, UnrealWorld) 사용자끼리만 보입니다.
+- 길드원 위치를 받아 지도에 표시하는 기능은 다음 버전에서 추가됩니다. 지금은 내 위치를 보내기만 합니다.
 
 #### 언어
 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
 
 #### 감사의 말
-그룹 기능은 UnrealWorld(제작: rikitikitavyy)의 친구 방 규격을 따르며, 일부 코드는 UnrealWorld의 MIT 라이선스 코드를 바탕으로 합니다. 라이선스 전문은 애드온 폴더의 `LICENSE.txt`에 있습니다. UnrealWorld의 지도 그림은 쓰지 않습니다.
+그룹 기능은 UnrealWorld(제작: rikitikitavyy)의 친구 방 규격을 따르며, 일부 코드는 UnrealWorld의 MIT 라이선스 코드를 바탕으로 합니다. 길드 위치 공유는 OpenMap(MIT)의 위치 형식을 따릅니다. 라이선스 전문은 애드온 폴더의 `LICENSE.txt`에 있습니다. UnrealWorld의 지도 그림은 쓰지 않습니다.
 
 ---
 
@@ -78,6 +81,9 @@ UnrealWorld's friend rooms show locations without a party, but UnrealWorld repla
 - **(Character) All groups offline**: this character joins no group. You can still change each group's status while it is on; the last choice applies as soon as you turn it off.
 - **Manage group**: invite in chat, copy code, rename (shared with the group), leave.
 
+#### Guild location sharing
+With "(Character) Share my location with the guild" on (the default), your location goes to your guild in the OpenMap format that many addons share, so guild members using UnrealWorld, GuildHelper, MapUtils or OpenMap-compatible addons see you on their maps. Nothing is sent inside instances, while appearing offline on Battle.net, or with sharing off, and your marker is removed from others' maps. A window tells you about this once, the first time you log in.
+
 #### Inviting
 "Invite in chat" puts a clickable group link in the chat box. Anyone who gets it in a whisper, Battle.net whisper, party or guild chat can join with one click. Anyone who sees a code can join, so whispers or Battle.net whispers are the safest place to send it.
 
@@ -93,11 +99,11 @@ UnrealWorld's friend rooms show locations without a party, but UnrealWorld repla
 #### Good to know
 - Groups use private chat channels. Each group takes one chat channel slot, and there are 10 at most.
 - Private channels are per faction, so characters of the other faction can't share a group with you.
-- Locations are only visible between users of addons that speak the same format (MiniGroupRadar, UnrealWorld).
-- Guild member location sharing and map display come in a later version.
+- Group locations are only visible between users of addons that speak the same format (MiniGroupRadar, UnrealWorld).
+- Receiving guild members' locations and showing them on the map come in a later version. For now your location is only sent.
 
 #### Languages
 Korean and English. Other client languages show English.
 
 #### Credits
-Groups follow the friend-room format of UnrealWorld (by rikitikitavyy), and parts of the code are based on UnrealWorld's MIT-licensed code. The full licence is in `LICENSE.txt` in the addon folder. No UnrealWorld map art is used.
+Groups follow the friend-room format of UnrealWorld (by rikitikitavyy), and parts of the code are based on UnrealWorld's MIT-licensed code. Guild sharing follows OpenMap's (MIT) location format. The full licence is in `LICENSE.txt` in the addon folder. No UnrealWorld map art is used.
