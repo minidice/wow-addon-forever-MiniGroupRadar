@@ -40,9 +40,10 @@ end
 -- ---------------------------------------------------------------------------
 -- Settings section
 -- ---------------------------------------------------------------------------
+-- an inverted box shows the opposite of its setting ("group offline" = roomJoin off)
 local function SyncCheck(cb)
   local why = Core.Blocked(cb.key)
-  cb:SetChecked(Core.Get(cb.key) and true or false)
+  cb:SetChecked((Core.Get(cb.key) and true or false) ~= (cb.invert or false))
   if why then
     cb:Disable()
     cb.label:SetTextColor(0.5, 0.5, 0.5)
@@ -52,10 +53,11 @@ local function SyncCheck(cb)
   end
 end
 
--- one line per addon that blocks any of the settings, each named once
+-- under the guild settings: one line per addon that blocks them, each named once
+-- (the group section shows its own reason in place of the rooms)
 local function BlockedReason()
   local lines, seen = {}, {}
-  for _, key in ipairs({ "guildShare", "guildShow", "roomJoin" }) do
+  for _, key in ipairs({ "guildShare", "guildShow" }) do
     local why = Core.Blocked(key)
     if why and not seen[why] then
       seen[why] = true
@@ -65,15 +67,15 @@ local function BlockedReason()
   return #lines > 0 and table.concat(lines, "\n") or nil
 end
 
-local function CheckBox(key, text)
+local function CheckBox(key, text, invert)
   local cb = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
   cb:SetSize(24, 24)
-  cb.key = key
+  cb.key, cb.invert = key, invert
   cb.label = Font(frame)
   cb.label:SetText(text)
   cb.label:SetJustifyH("LEFT")
   cb:SetScript("OnClick", function(self)
-    if not Core.Set(self.key, self:GetChecked() and true or false) then
+    if not Core.Set(self.key, (self:GetChecked() and true or false) ~= (self.invert or false)) then
       SyncCheck(self)   -- refused (blocked): put the box back
     end
   end)
@@ -499,7 +501,17 @@ function Layout()
     y = y - UI.notice:GetStringHeight() - 8
   end
 
-  -- a Room bug must not take the settings section down with it
+  local function PlaceCheck(cb)
+    Place(cb, PAD - 4, y)
+    cb.label:ClearAllPoints()
+    cb.label:SetPoint("LEFT", cb, "RIGHT", 2, 1)
+    y = y - 24
+  end
+
+  -- ---- group ----
+  Place(UI.groupHeader, PAD, y)
+  y = y - 16
+  -- a Room bug must not take the rest of the window down with it
   local ok, roomsY = pcall(LayoutRooms, y)
   if ok then
     y = roomsY
@@ -508,17 +520,34 @@ function Layout()
     UI.roomsBlocked:Hide()
     if geterrorhandler then geterrorhandler()(roomsY) end
   end
+  -- group settings (gone while another addon does the rooms: the reason stands in their place)
+  local groupOn = not Core.Blocked("rooms")
+  local groupOpen = groupOn and UI.groupExpanded and true or false
+  UI.groupSettingsToggle:SetShown(groupOn)
+  UI.roomCheck:SetShown(groupOpen)
+  UI.roomCheck.label:SetShown(groupOpen)
+  SyncCheck(UI.roomCheck)
+  if groupOn then
+    UI.groupSettingsToggle:SetText((groupOpen and MINUS or PLUS) .. L.groupSettings)
+    Place(UI.groupSettingsToggle, PAD, y)
+    y = y - 18
+    if groupOpen then PlaceCheck(UI.roomCheck) end
+  end
 
-  -- settings
+  -- ---- guild ----
   UI.divider:ClearAllPoints()
   UI.divider:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, y - 4)
   UI.divider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, y - 4)
   y = y - 10
-  UI.settingsToggle:SetText((UI.expanded and MINUS or PLUS) .. L.settings)
+  Place(UI.guildHeader, PAD, y)
+  y = y - 16
+  Place(UI.guildSoon, PAD, y)
+  y = y - UI.guildSoon:GetStringHeight() - 4
+  UI.settingsToggle:SetText((UI.expanded and MINUS or PLUS) .. L.guildSettings)
   Place(UI.settingsToggle, PAD, y)
   y = y - 18
 
-  local checks = { UI.shareCheck, UI.showCheck, UI.roomCheck }
+  local checks = { UI.shareCheck, UI.showCheck }
   for _, cb in ipairs(checks) do
     cb:SetShown(UI.expanded)
     cb.label:SetShown(UI.expanded)
@@ -528,10 +557,7 @@ function Layout()
   if UI.expanded then
     for _, cb in ipairs(checks) do
       SyncCheck(cb)
-      Place(cb, PAD - 4, y)
-      cb.label:ClearAllPoints()
-      cb.label:SetPoint("LEFT", cb, "RIGHT", 2, 1)
-      y = y - 24
+      PlaceCheck(cb)
     end
     if reason then
       UI.blockedText:SetText(reason)
@@ -585,20 +611,34 @@ local function Create()
   UI.notice:SetWidth(W - 2 * PAD)
   UI.notice:SetWordWrap(true)
 
+  -- group section: rooms, create / join, group settings
+  UI.groupHeader = Font(frame, "GameFontNormal")
+  UI.groupHeader:SetText(L.sectionGroup)
   CreateRoomWidgets()
+  UI.groupSettingsToggle = FoldButton(L.groupSettings, function()
+    UI.groupExpanded = not UI.groupExpanded
+    Layout()
+  end)
+  UI.roomCheck = CheckBox("roomJoin", L.optRooms, true)   -- "group offline": checked = roomJoin off
 
   UI.divider = frame:CreateTexture(nil, "ARTWORK")
   UI.divider:SetColorTexture(1, 1, 1, 0.15)
   UI.divider:SetHeight(1)
 
-  UI.settingsToggle = FoldButton(L.settings, function()
+  -- guild section: guild settings
+  UI.guildHeader = Font(frame, "GameFontNormal")
+  UI.guildHeader:SetText(L.sectionGuild)
+  UI.guildSoon = Font(frame, "GameFontDisableSmall")
+  UI.guildSoon:SetJustifyH("LEFT")
+  UI.guildSoon:SetWidth(W - 2 * PAD - 8)
+  UI.guildSoon:SetText(L.guildSoon)
+  UI.settingsToggle = FoldButton(L.guildSettings, function()
     UI.expanded = not UI.expanded
     Layout()
   end)
 
   UI.shareCheck = CheckBox("guildShare", L.optShare)
   UI.showCheck = CheckBox("guildShow", L.optShow)
-  UI.roomCheck = CheckBox("roomJoin", L.optRooms)
   UI.blockedText = Font(frame, "GameFontDisableSmall")
   UI.blockedText:SetJustifyH("LEFT")
   UI.blockedText:SetWidth(W - 2 * PAD - 8)
@@ -612,7 +652,7 @@ function UI.Open(opts)
   Create()
   UI.expanded = (opts and opts.expanded) and true or false
   UI.roomExpanded = nil   -- create / join: closed, unless there are no rooms yet
-  UI.manageExpanded = false
+  UI.manageExpanded, UI.groupExpanded = false, false
   UI.openCode, UI.detailMode = nil, nil   -- every room starts closed: only the room rows show
   UI.showNotice = (opts and opts.notice) and true or false
   frame:Show()

@@ -8,6 +8,7 @@ Core.DEFAULTS = {
   guildShow = true,     -- show guild members on the map
   guildShare = true,    -- share my location with the guild (user decision: on by default)
   roomJoin = true,      -- this character joins the (account-wide) friend rooms
+  roomHide = {},        -- room code -> true: this character's place is hidden in that room
   welcomed = false,     -- first-login notice already shown
   minimapAngle = 225,   -- minimap button angle in degrees
   -- framePos = nil     -- popup position { point, x, y }
@@ -53,7 +54,7 @@ function Core.Blocked(feature)
 end
 
 -- Joined friend rooms, account-wide (every character joins the same rooms):
--- { { code, name, nameAt, hide }, ... }, at most 5, in popup order.
+-- { { code, name, nameAt }, ... }, at most 5, in popup order. (Hiding is per character: roomHide.)
 function Core.Rooms()
   return MiniGuildRadarDB and MiniGuildRadarDB.rooms
 end

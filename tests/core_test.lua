@@ -67,10 +67,10 @@ C_AddOns, IsAddOnLoaded = saved, nil
 -- locale
 H.state.locale = "enUS"
 ns = H.Load(FILES)
-H.check("enUS_text", ns.L.optShare == "Share my location with my guild")
+H.check("enUS_text", ns.L.optShare == "(Character) Share my location with the guild")
 H.state.locale = "koKR"
 ns = H.Load(FILES)
-H.check("koKR_text", ns.L.optShare == "내 위치를 길드원에게 공유")
+H.check("koKR_text", ns.L.optShare == "(캐릭터) 길드원에게 위치 공유")
 local missing
 for k in pairs(ns.L) do if type(ns.L[k]) ~= "string" then missing = k end end
 H.check("all_locale_strings", missing == nil and ns.L.welcome ~= nil and ns.L.resetDone ~= nil)

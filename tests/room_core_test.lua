@@ -154,10 +154,20 @@ R.Rename(code, "새 이름")
 H.check("rename_noop", #H.sent == sends and C.Rooms()[1].name == "새 이름")
 
 -- hide my place in one room (account-wide)
+-- hide my place in one room: per character
 R.SetHide(code, true)
-H.check("set_hide_on", C.Rooms()[1].hide == true and R.List()[1].hide == true)
+H.check("set_hide_on", C.Get("roomHide")[code] == true and C.Rooms()[1].hide == nil and R.List()[1].hide == true)
 R.SetHide(code, false)
-H.check("set_hide_off", C.Rooms()[1].hide == nil and not R.List()[1].hide)
+H.check("set_hide_off", C.Get("roomHide")[code] == nil and not R.List()[1].hide)
+R.SetHide(code, true)
+local sharedDB = MiniGuildRadarDB
+ns, R, C, L, RC = Fresh({ db = sharedDB })   -- another character on the same account
+H.check("hide_per_character", R.List()[1].code == code and not R.List()[1].hide)
+ns, R, C, L, RC = Fresh()
+code = R.Create(); chan = RC.Chan(code)
+R.SetHide(code, true)
+R.Leave(code)
+H.check("leave_clears_hide", C.Get("roomHide")[code] == nil)
 
 -- login: saved rooms join 6 s after entering the world, 1.5 s apart
 ns, R, C, L, RC = Fresh({ db = { rooms = { { code = A }, { code = B } } } })

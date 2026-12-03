@@ -233,6 +233,8 @@ function Room.Leave(code)
   end
   local list = Core.Rooms() or {}
   for i = #list, 1, -1 do if list[i].code == code then table.remove(list, i) end end
+  local hidden = Core.Get("roomHide")
+  if type(hidden) == "table" then hidden[code] = nil end
   Changed()
 end
 
@@ -245,11 +247,20 @@ function Room.Rename(code, name)
   Changed()
 end
 
--- hide my place in this room (account-wide, like the room list)
+-- hide my place in this room, for this character only
+local function HideTable()
+  local t = Core.Get("roomHide")
+  if type(t) ~= "table" and Core.db then
+    t = {}
+    Core.db.roomHide = t
+  end
+  return t or {}
+end
+local function Hidden(code) return HideTable()[code] == true end
+
 function Room.SetHide(code, hide)
-  local e = Saved(code)
-  if not e then return end
-  e.hide = hide and true or nil
+  if not Saved(code) then return end
+  HideTable()[code] = hide and true or nil
   local r = rooms[code]
   if r then r.sendNow = true end
   Changed()
@@ -277,7 +288,7 @@ function Room.List()
     if not active then state = "off" elseif state == "off" then state = "joining" end
     local why
     if state == "fail" then why = L[FAIL_TEXT[r.why] or "failUnknown"] end
-    out[i] = { code = e.code, name = NameOf(e), state = state, why = why, hide = e.hide,
+    out[i] = { code = e.code, name = NameOf(e), state = state, why = why, hide = Hidden(e.code) or nil,
       count = (state == "on" and 1 or 0) + ((r and active) and LiveCount(r) or 0) }
   end
   return out
@@ -288,7 +299,7 @@ end
 -- ---------------------------------------------------------------------------
 -- "h" hidden, "i" in an instance, "u" no place, or "map", map, x, y
 local function MyState(e)
-  if (e and e.hide) or P.AppearOffline() then return "h" end
+  if (e and Hidden(e.code)) or P.AppearOffline() then return "h" end
   if P.InInstance() then return "i" end
   local m, x, y = P.Here()
   if not m then return "u" end

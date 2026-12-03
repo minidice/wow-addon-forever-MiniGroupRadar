@@ -99,19 +99,40 @@ MiniGuildRadarCharDB.guildShow = false
 UI.Refresh()
 H.check("refresh_updates_checks", UI.showCheck:GetChecked() == false)
 
--- third box: this character joins friend rooms
+-- two sections: group (rooms, create/join, group settings) above guild (guild settings)
 ns, UI, C, L = Fresh(nil)
-UI.Open({ expanded = true })
+UI.Open()
+local function Y(w) return select(5, w:GetPoint()) end
+H.check("section_headers", UI.groupHeader:IsShown() and UI.groupHeader:GetText() == L.sectionGroup
+  and UI.guildHeader:IsShown() and UI.guildHeader:GetText() == L.sectionGuild
+  and UI.guildSoon:IsShown() and UI.guildSoon:GetText() == L.guildSoon)
+H.check("sections_in_order", Y(UI.groupHeader) > Y(UI.roomToggle) and Y(UI.roomToggle) > Y(UI.groupSettingsToggle)
+  and Y(UI.groupSettingsToggle) > Y(UI.guildHeader) and Y(UI.guildHeader) > Y(UI.settingsToggle)
+  and UI.settingsToggle:GetText():find(L.guildSettings, 1, true) and UI.groupSettingsToggle:GetText():find(L.groupSettings, 1, true))
+
+-- group settings: "(character) group offline", unchecked by default, closed by default
+H.check("group_settings_collapsed", not UI.roomCheck:IsShown() and not UI.shareCheck:IsShown())
+H.Click(UI.groupSettingsToggle)
 local roomBox = UI.roomCheck
-local shownChecked = roomBox and roomBox:IsShown() and roomBox:GetChecked() == true and roomBox.label:GetText() == L.optRooms
-if roomBox then H.Click(roomBox) end
-H.check("three_checkboxes", shownChecked and C.Get("roomJoin") == false)
+H.check("group_offline_box", roomBox:IsShown() and roomBox:GetChecked() == false and roomBox.label:GetText() == L.optRooms
+  and L.optRooms == "(캐릭터) 그룹 오프라인" and not UI.shareCheck:IsShown())
+H.Click(roomBox)
+H.check("group_offline_turns_join_off", C.Get("roomJoin") == false and roomBox:GetChecked() == true)
+H.Click(roomBox)
+H.check("group_offline_off_again", C.Get("roomJoin") == true and roomBox:GetChecked() == false)
+UI.Close()
+UI.Open()
+H.check("group_settings_closed_on_open", not UI.roomCheck:IsShown())
+H.check("character_labels", L.optShare == "(캐릭터) 길드원에게 위치 공유" and L.optShow == "(캐릭터) 길드원 위치 보기"
+  and L.roomHide == "(캐릭터) 이 그룹에서 내 위치 숨기기")
 
 -- UnrealWorld: every box grey, one reason line
 H.loaded = { UnrealWorld = true }
 ns, UI, C, L = Fresh(nil)
 UI.Open({ expanded = true })
 H.check("uw_greys_room_check", UI.roomCheck:IsEnabled() == false and UI.blockedText:GetText() == L.blocked:format("UnrealWorld"))
+H.check("uw_group_section_reason_only", UI.roomsBlocked:IsShown() and not UI.groupSettingsToggle:IsShown()
+  and not UI.roomCheck:IsShown() and UI.groupHeader:IsShown())
 H.loaded = { GuildHelper = true, UnrealWorld = true }
 ns, UI, C, L = Fresh(nil)
 UI.Open({ expanded = true })
