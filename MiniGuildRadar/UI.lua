@@ -77,6 +77,17 @@ local function CheckBox(key, text)
       SyncCheck(self)   -- refused (blocked): put the box back
     end
   end)
+  -- a greyed box says which addon does the job instead (disabled buttons still get OnEnter)
+  cb:SetScript("OnEnter", function(self)
+    local why = Core.Blocked(self.key)
+    if not why then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L.blocked:format(why), 1, 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  cb:SetScript("OnLeave", function(self)
+    if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+  end)
   return cb
 end
 

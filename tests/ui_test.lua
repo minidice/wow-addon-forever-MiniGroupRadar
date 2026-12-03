@@ -118,4 +118,19 @@ UI.Open({ expanded = true })
 H.check("reasons_merged", UI.blockedText:GetText() == L.blocked:format("UnrealWorld"))
 H.loaded = {}
 
+-- a greyed box says which addon does the job instead, also on hover
+H.loaded = { GuildHelper = true }
+ns, UI, C, L = Fresh(nil)
+UI.Open({ expanded = true })
+H.check("blocked_copy", L.blocked:format("GuildHelper") == "GuildHelper 애드온이 대신 동작합니다")
+local noop = function() end
+GameTooltip._owner, GameTooltip._lines = nil, {}
+;(UI.shareCheck._scripts.OnEnter or noop)(UI.shareCheck)
+local tipBlocked = GameTooltip:GetOwner() == UI.shareCheck and GameTooltip._lines[1] == L.blocked:format("GuildHelper")
+;(UI.shareCheck._scripts.OnLeave or noop)(UI.shareCheck)
+GameTooltip._owner, GameTooltip._lines = nil, {}
+;(UI.roomCheck._scripts.OnEnter or noop)(UI.roomCheck)
+H.check("blocked_check_tooltip", tipBlocked and GameTooltip:GetOwner() == nil)
+H.loaded = {}
+
 H.done()
