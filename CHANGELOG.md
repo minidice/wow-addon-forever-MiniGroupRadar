@@ -41,9 +41,6 @@
 **언어**
 - 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
 
-**아직 없는 것**
-- 지도 점을 오른쪽 클릭해 귓속말·파티 초대하는 메뉴는 다음 버전에서 추가됩니다.
-
 ### English
 
 **Groups (UnrealWorld friend-room compatible)**
@@ -80,6 +77,3 @@
 
 **Languages**
 - Korean and English. Other client languages show English.
-
-**Not yet**
-- A right-click menu on map dots (whisper, party invite) comes in a later version.

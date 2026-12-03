@@ -58,7 +58,6 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 - 그룹은 사설 채팅 채널을 씁니다. 그룹 하나가 채팅 채널 한 칸을 차지하며, 채널은 최대 10개입니다.
 - 사설 채널은 진영별로 나뉘므로 다른 진영 캐릭터와는 같은 그룹을 쓸 수 없습니다.
 - 그룹 위치는 같은 규격을 쓰는 애드온(MiniGroupRadar, UnrealWorld) 사용자끼리만 보입니다.
-- 지도 점을 오른쪽 클릭해 귓속말·파티 초대하는 메뉴는 다음 버전에서 추가됩니다.
 
 #### 언어
 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
@@ -112,7 +111,6 @@ Group members and guild members sharing their location show as dots on the defau
 - Groups use private chat channels. Each group takes one chat channel slot, and there are 10 at most.
 - Private channels are per faction, so characters of the other faction can't share a group with you.
 - Group locations are only visible between users of addons that speak the same format (MiniGroupRadar, UnrealWorld).
-- A right-click menu on map dots (whisper, party invite) comes in a later version.
 
 #### Languages
 Korean and English. Other client languages show English.
