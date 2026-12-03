@@ -39,7 +39,7 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 "(캐릭터) 길드원 위치 보기"가 켜져 있으면 Forever에서 쓰이는 길드 위치 형식 8가지(UnrealWorld, OpenMap 계열, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship)를 모두 읽습니다. 위치를 공유 중인 길드원이 창의 길드 부분에 이름(직업 색)과 지역으로 나옵니다. 인스턴스 안에 있어도 다른 길드원 위치는 계속 받습니다.
 
 #### 월드맵 표시
-그룹 멤버와 위치를 공유하는 길드원이 게임 기본 월드맵에 점으로 나옵니다. Leatrix Maps 같은 지도 애드온을 써도 그대로 보입니다. 점 안은 직업 색, 테두리는 그룹 청록색 / 길드 초록색이고, 마우스를 올리면 이름, 레벨, 지역, 속한 그룹이 나옵니다. 같은 파티·공격대원은 게임이 이미 표시하므로 따로 찍지 않습니다.
+그룹 멤버와 위치를 공유하는 길드원이 게임 기본 월드맵에 점으로 나옵니다. Leatrix Maps 같은 지도 애드온을 써도 그대로 보입니다. 점은 직업 색이고, 그룹 멤버는 청동 테두리로 구분되며(`/mgr style`로 다른 모양 선택 가능), 마우스를 올리면 이름, 레벨, 지역, 속한 그룹이 나옵니다. 같은 파티·공격대원은 게임이 이미 표시하므로 따로 찍지 않습니다.
 
 #### 초대하기
 "채팅으로 초대"를 누르면 클릭할 수 있는 그룹 링크가 채팅 입력창에 들어갑니다. 귓속말, 배틀넷 귓속말, 파티, 길드 채팅에서 링크를 받은 사람은 클릭 한 번으로 입장할 수 있습니다. 일반 채팅이나 공개 채널에 올리면 누구나 들어올 수 있으니, 귓속말이나 배틀넷 귓속말로 보내는 것을 추천합니다.
@@ -93,7 +93,7 @@ With "(Character) Share my location with the guild" on (the default), your locat
 With "(Character) Show guild members" on, all 8 guild location formats used on Forever (UnrealWorld, OpenMap-compatible, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship) are read. Guild members sharing their location are listed in the window's Guild part with their name (in class colour) and zone. Others' locations keep coming while you are inside an instance.
 
 #### World map
-Group members and guild members sharing their location show as dots on the default world map, also when you use a map addon such as Leatrix Maps. The dot is the class colour, the ring is teal for groups and green for the guild, and hovering shows name, level, zone and groups. Party and raid members are left out, since the game shows them already.
+Group members and guild members sharing their location show as dots on the default world map, also when you use a map addon such as Leatrix Maps. The dot is the class colour, group members get a bronze ring (`/mgr style` offers other looks), and hovering shows name, level, zone and groups. Party and raid members are left out, since the game shows them already.
 
 #### Inviting
 "Invite in chat" puts a clickable group link in the chat box. Anyone who gets it in a whisper, Battle.net whisper, party or guild chat can join with one click. Anyone who sees a code can join, so whispers or Battle.net whispers are the safest place to send it.

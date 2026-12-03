@@ -87,14 +87,40 @@ local pinG
 for _, pin in ipairs(pins) do if pin.data.name == "Gamma" then pinG = pin end end
 local px, py = pinG:GetPosition()
 H.check("pin_position", Near(px, 0.2) and Near(py, 0.3))
-local dot = pinG.dot._vertex
-H.check("pin_class_colour", Near(dot[1], RAID_CLASS_COLORS.MAGE.r) and Near(dot[3], RAID_CLASS_COLORS.MAGE.b))
+-- the class dot is the game's class colour, shaded round: lighter at the top, darker at the bottom
+local grad = pinG.dot._gradient
+local mage = RAID_CLASS_COLORS.MAGE
+H.check("pin_class_colour", grad and grad[1] == "VERTICAL" and Near(grad[3][1], math.min(1, mage.r * 1.2))
+  and Near(grad[2][3], mage.b * 0.72) and grad[3][2] > grad[2][2])
 local pinE
 for _, pin in ipairs(pins) do if pin.data.name == "Epsilon" then pinE = pin end end
--- calm, toned-down rings (no neon): no channel near full brightness
-local function Calm(v) return v[1] <= 0.8 and v[2] <= 0.8 and v[3] <= 0.8 end
-H.check("ring_colours_calm", Calm(pinG.ring._vertex) and Calm(pinE.ring._vertex))
-H.check("ring_by_kind", pinG.ring._vertex[3] > pinG.ring._vertex[1] and pinE.ring._vertex[2] > pinE.ring._vertex[3])
+-- group and guild are told apart by shape, not colour. Style 2 (the default): group ringed, guild dot only
+H.check("style_default_ring", C.Get("dotStyle") == 2 and pinG.ring:IsShown() and not pinE.ring:IsShown()
+  and pinG.outline:IsShown() and pinE.outline:IsShown() and pinE.outline:GetWidth() < pinG.outline:GetWidth())
+H.check("ring_one_bronze", pinG.ring._vertex[1] > pinG.ring._vertex[3] and pinG.shadow:IsShown())
+
+-- /mgr style switches it and redraws the open map
+local function Pin(name)
+  for _, pin in ipairs(WorldMapFrame.pins) do if pin.data.name == name then return pin end end
+end
+SlashCmdList.MINIGROUPRADAR("style 1")
+local g1, e1 = Pin("Gamma"), Pin("Epsilon")
+H.check("style_1_shape", C.Get("dotStyle") == 1 and e1.ring:IsShown() and e1.ring:GetTexture() ~= g1.ring:GetTexture()
+  and Near(e1.ring._rotation, math.pi / 4) and (g1.ring._rotation or 0) == 0
+  and H.printed[#H.printed]:find(L.style1, 1, true))
+H.check("style_same_ring_colour", Near(e1.ring._vertex[1], g1.ring._vertex[1]) and Near(e1.ring._vertex[3], g1.ring._vertex[3]))
+SlashCmdList.MINIGROUPRADAR("style 3")
+g1, e1 = Pin("Gamma"), Pin("Epsilon")
+H.check("style_3_size", e1.ring:IsShown() and e1.outline:GetWidth() < g1.outline:GetWidth() and (e1.ring._rotation or 0) == 0)
+SlashCmdList.MINIGROUPRADAR("style 4")
+g1, e1 = Pin("Gamma"), Pin("Epsilon")
+H.check("style_4_star", g1.star:IsShown() and not e1.star:IsShown() and e1.outline:GetWidth() == g1.outline:GetWidth())
+SlashCmdList.MINIGROUPRADAR("style 9")
+H.check("style_bad_shows_usage", C.Get("dotStyle") == 4 and H.printed[#H.printed]:find(L.styleUsage:format(4), 1, true))
+SlashCmdList.MINIGROUPRADAR("style 2")
+g1, e1 = Pin("Gamma"), Pin("Epsilon")
+H.check("style_back_resets", not g1.star:IsShown() and not e1.star:IsShown() and not e1.ring:IsShown())
+pinG, pinE = g1, e1
 
 -- the tooltip
 pinG._scripts.OnEnter(pinG)

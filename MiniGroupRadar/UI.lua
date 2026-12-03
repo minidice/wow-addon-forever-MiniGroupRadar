@@ -829,6 +829,14 @@ SlashCmdList.MINIGROUPRADAR = function(msg)
   if msg == "reset" then
     UI.ResetPositions()
     print("|cffffd100MiniGroupRadar|r: " .. L.resetDone)
+  elseif msg:match("^style") then
+    local n = tonumber(msg:match("^style%s+(%d+)$"))
+    if n and n >= 1 and n <= 4 then
+      Core.Set("dotStyle", n)
+      print("|cffffd100MiniGroupRadar|r: " .. L.styleSet:format(n, L["style" .. n]))
+    else
+      print("|cffffd100MiniGroupRadar|r: " .. L.styleUsage:format(Core.Get("dotStyle") or 2))
+    end
   elseif msg == "test" and ns.Guild then
     ns.Guild.SetTest(not ns.Guild.test)
     print("|cffffd100MiniGroupRadar|r: " .. (ns.Guild.test and L.testOn or L.testOff))

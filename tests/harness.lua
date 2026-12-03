@@ -122,6 +122,13 @@ local methods = {
   GetTextColor = function(self) local c = self._color or { 1, 1, 1, 1 } return c[1], c[2], c[3], c[4] end,
   SetVertexColor = function(self, r, g, b, a) self._vertex = { r, g, b, a } end,
   SetTexture = function(self, t) self._texture = t end,
+  -- the colour-object form, or the six numbers (bottom, then top) of older clients
+  SetGradient = function(self, o, a, b, ...)
+    local x = { ... }
+    if type(a) == "table" then self._gradient = { o, { a.r, a.g, a.b }, { b.r, b.g, b.b } }
+    else self._gradient = { o, { a, b, x[1] }, { x[2], x[3], x[4] } } end
+  end,
+  SetRotation = function(self, r) self._rotation = r end,
   GetTexture = function(self) return self._texture end,
   SetColorTexture = function(self, r, g, b, a) self._texture = "color" end,
   SetDesaturated = function(self, v) self._desaturated = v and true or false end,
@@ -160,6 +167,8 @@ local methods = {
   end,
   CreateAnimationGroup = function(self) return H.NewObject("AnimationGroup", nil, self) end,
 }
+
+function CreateColor(r, g, b, a) return { r = r, g = g, b = b, a = a } end
 
 function H.NewObject(kind, name, parent)
   local o = { _kind = kind, _name = name, _parent = parent, _shown = true, _scripts = {}, _events = {} }
