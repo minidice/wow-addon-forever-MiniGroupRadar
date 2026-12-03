@@ -37,6 +37,18 @@ H.check("reopen_collapsed", UI.expanded == false and not UI.shareCheck:IsShown()
 UI.Open({ expanded = true })
 H.check("open_expanded_option", UI.expanded == true and UI.shareCheck:IsShown())
 H.check("width_240", UI.frame:GetWidth() == 240)
+-- setting labels wrap inside the window instead of running past its edge (240 - 2 x 10 padding - the box)
+local function Y(w) return select(5, w:GetPoint()) end
+local labelsFit = true
+for _, cb in ipairs({ UI.shareCheck, UI.showCheck, UI.roomCheck }) do
+  local w = cb.label:GetWidth()
+  if not (cb.label._wrap and w > 0 and w <= 240 - 20 - 24) then labelsFit = false end
+end
+H.check("check_labels_wrap", labelsFit)
+UI.shareCheck.label:SetText(string.rep("x", 60))   -- two lines at 6 px a letter
+UI.Refresh()
+H.check("long_label_pushes_next_down", Y(UI.shareCheck) - Y(UI.showCheck) > 24)
+UI.shareCheck.label:SetText(L.optShare)
 
 -- checkboxes mirror the saved values
 UI.Close()

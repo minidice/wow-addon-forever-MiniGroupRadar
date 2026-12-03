@@ -119,7 +119,13 @@ local methods = {
   GetText = function(self) return self._text end,
   GetStringWidth = function(self) return Text6(self._text) end,
   GetUnboundedStringWidth = function(self) return Text6(self._text) end,
-  GetStringHeight = function(self) return self._text and self._text ~= "" and 12 or 0 end,
+  -- 12 px a line; a wrapping string with a width breaks into lines of that width
+  GetStringHeight = function(self)
+    if not self._text or self._text == "" then return 0 end
+    if self._wrap and (self._w or 0) > 0 then return 12 * math.ceil(Text6(self._text) / self._w) end
+    return 12
+  end,
+  SetWordWrap = function(self, v) self._wrap = v and true or false end,
   SetTextColor = function(self, r, g, b, a) self._color = { r, g, b, a } end,
   GetTextColor = function(self) local c = self._color or { 1, 1, 1, 1 } return c[1], c[2], c[3], c[4] end,
   SetVertexColor = function(self, r, g, b, a) self._vertex = { r, g, b, a } end,

@@ -75,6 +75,8 @@ local function CheckBox(key, text, invert)
   cb.label = Font(frame)
   cb.label:SetText(text)
   cb.label:SetJustifyH("LEFT")
+  cb.label:SetWidth(W - 2 * PAD - 24)   -- long labels wrap inside the window
+  cb.label:SetWordWrap(true)
   cb:SetScript("OnClick", function(self)
     if not Core.Set(self.key, (self:GetChecked() and true or false) ~= (self.invert or false)) then
       SyncCheck(self)   -- refused (blocked): put the box back
@@ -595,8 +597,8 @@ function Layout()
   local function PlaceCheck(cb)
     Place(cb, PAD - 4, y)
     cb.label:ClearAllPoints()
-    cb.label:SetPoint("LEFT", cb, "RIGHT", 2, 1)
-    y = y - 24
+    cb.label:SetPoint("TOPLEFT", cb, "TOPRIGHT", 2, -6)   -- one line sits centred on the box
+    y = y - math.max(24, cb.label:GetStringHeight() + 12)
   end
 
   -- ---- group ---- (the header folds the whole part away)
