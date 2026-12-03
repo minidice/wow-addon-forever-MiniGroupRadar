@@ -139,12 +139,12 @@ H.Click(UI.groupHeader)
 H.Click(UI.guildHeader)
 H.check("sections_unfold", UI.roomToggle:IsShown() and UI.guildMapNote:IsShown() and UI.frame:GetHeight() == openH)
 
--- group settings: "(character) group offline", unchecked by default, closed by default
+-- group settings: "all groups offline", unchecked by default, closed by default
 H.check("group_settings_collapsed", not UI.roomCheck:IsShown() and not UI.shareCheck:IsShown())
 H.Click(UI.groupSettingsToggle)
 local roomBox = UI.roomCheck
 H.check("group_offline_box", roomBox:IsShown() and roomBox:GetChecked() == false and roomBox.label:GetText() == L.optRooms
-  and L.optRooms == "(캐릭터) 모든 그룹 오프라인" and not UI.shareCheck:IsShown())
+  and L.optRooms == "모든 그룹 오프라인" and not UI.shareCheck:IsShown())
 H.Click(roomBox)
 H.check("group_offline_turns_join_off", C.Get("roomJoin") == false and roomBox:GetChecked() == true)
 H.Click(roomBox)
@@ -152,8 +152,20 @@ H.check("group_offline_off_again", C.Get("roomJoin") == true and roomBox:GetChec
 UI.Close()
 UI.Open()
 H.check("group_settings_closed_on_open", not UI.roomCheck:IsShown())
-H.check("character_labels", L.optShare == "(캐릭터) 길드원에게 위치 공유" and L.optShow == "(캐릭터) 길드원 위치 보기"
-  and L.myState == "(캐릭터) 내 상태: %s" and L.stateHide == "내 위치 숨기기")
+-- every setting is per character, so none says so; the one shared thing (the group list) is told by
+-- a (?) beside the Group title
+H.check("plain_labels", L.optShare == "길드원에게 위치 공유" and L.optShow == "길드원 위치 보기"
+  and L.myState == "내 상태: %s" and L.stateHide == "내 위치 숨기기")
+local help = UI.groupHelp
+H.check("group_help_shown", help and help:IsShown() and help:GetText() == "(?)")
+help._scripts.OnEnter(help)
+local tipText = table.concat(GameTooltip._lines, "|")
+H.check("group_help_tip", GameTooltip:GetOwner() == help and tipText:find(L.groupHelpShared, 1, true)
+  and tipText:find(L.groupHelpOwn, 1, true))
+help._scripts.OnLeave(help)
+H.check("group_help_leaves", not GameTooltip:IsShown())
+H.Click(help)
+H.check("group_help_click_no_fold", not C.Get("foldGroup"))
 
 -- UnrealWorld: every box grey, one reason line
 H.loaded = { UnrealWorld = true }

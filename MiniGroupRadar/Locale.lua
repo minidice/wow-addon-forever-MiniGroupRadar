@@ -1,6 +1,6 @@
 -- Text for every screen string. enUS is the base; koKR overrides it.
 -- "Group" is the UI word for an UnrealWorld-compatible friend room (code name: room).
--- "(Character)" marks a setting kept per character.
+-- Every setting is kept per character; only the group list is shared (groupHelp* says so).
 local _, ns = ...
 
 local L = {
@@ -16,9 +16,9 @@ local L = {
   guildMore = "+ %d more",
   guildShowOff = "Showing guild members is off (Guild settings).",
   guildNoGuild = "You are not in a guild.",
-  optShare = "(Character) Share my location with the guild",
-  optShow = "(Character) Show guild members",
-  optRooms = "(Character) All groups offline",
+  optShare = "Share my location with the guild",
+  optShow = "Show guild members",
+  optRooms = "All groups offline",
   blocked = "%s is handling this",
   roomCreate = "Create group",
   roomSection = "Create / join a group",
@@ -30,7 +30,9 @@ local L = {
   roomCopyHint = "Press Ctrl+C to copy",
   roomRename = "Rename",
   roomLeave = "Leave",
-  myState = "(Character) My status: %s",
+  myState = "My status: %s",
+  groupHelpShared = "Joined groups are shared by every character on your account.",
+  groupHelpOwn = "Your status in each group and all other settings are kept per character.",
   stateOnline = "Online",
   stateHide = "Hide my location",
   stateOff = "Offline",
@@ -92,9 +94,9 @@ if GetLocale() == "koKR" then
     guildMore = "+ %d명 더",
     guildShowOff = "길드원 위치 보기가 꺼져 있습니다 (길드 설정).",
     guildNoGuild = "길드에 속해 있지 않습니다.",
-    optShare = "(캐릭터) 길드원에게 위치 공유",
-    optShow = "(캐릭터) 길드원 위치 보기",
-    optRooms = "(캐릭터) 모든 그룹 오프라인",
+    optShare = "길드원에게 위치 공유",
+    optShow = "길드원 위치 보기",
+    optRooms = "모든 그룹 오프라인",
     blocked = "%s 애드온이 대신 동작합니다",
     roomCreate = "그룹 만들기",
     roomSection = "그룹 만들기 / 입장",
@@ -106,7 +108,9 @@ if GetLocale() == "koKR" then
     roomCopyHint = "Ctrl+C로 복사",
     roomRename = "이름 변경",
     roomLeave = "나가기",
-    myState = "(캐릭터) 내 상태: %s",
+    myState = "내 상태: %s",
+    groupHelpShared = "참여한 그룹 목록은 계정의 모든 캐릭터가 함께 씁니다.",
+    groupHelpOwn = "그룹별 내 상태와 다른 설정은 모두 캐릭터마다 따로 저장됩니다.",
     stateOnline = "온라인",
     stateHide = "내 위치 숨기기",
     stateOff = "오프라인",

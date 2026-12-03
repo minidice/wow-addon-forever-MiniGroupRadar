@@ -605,6 +605,13 @@ function Layout()
   local groupShown = not Core.Get("foldGroup")
   UI.groupHeader:SetText((groupShown and MINUS or PLUS) .. L.sectionGroup)
   Place(UI.groupHeader, PAD, y)
+  local titleText = UI.groupHeader:GetFontString()
+  UI.groupHelp:ClearAllPoints()
+  if titleText then
+    UI.groupHelp:SetPoint("LEFT", titleText, "RIGHT", 2, 0)
+  else
+    UI.groupHelp:SetPoint("LEFT", UI.groupHeader, "LEFT", 60, 0)
+  end
   y = y - 16
   -- a Room bug must not take the rest of the window down with it
   local ok, roomsY = true, y
@@ -729,6 +736,23 @@ local function Create()
     Core.Set("foldGroup", not Core.Get("foldGroup"))
     Layout()
   end, frame, nil, GameFontNormal, GameFontHighlight)
+  -- the group list is the one thing every character shares: a (?) beside the title says so
+  UI.groupHelp = CreateFrame("Button", nil, frame)
+  UI.groupHelp:SetSize(22, 16)
+  UI.groupHelp:SetNormalFontObject(GameFontDisableSmall)
+  UI.groupHelp:SetHighlightFontObject(GameFontHighlightSmall)
+  UI.groupHelp:SetText("(?)")
+  UI.groupHelp:SetFrameLevel(UI.groupHeader:GetFrameLevel() + 2)   -- above the title's click area
+  UI.groupHelp:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L.sectionGroup)
+    GameTooltip:AddLine(L.groupHelpShared, 1, 1, 1, true)
+    GameTooltip:AddLine(L.groupHelpOwn, 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  UI.groupHelp:SetScript("OnLeave", function(self)
+    if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+  end)
   CreateRoomWidgets()
   UI.groupSettingsToggle = FoldButton(L.groupSettings, function()
     UI.groupExpanded = not UI.groupExpanded
