@@ -1,0 +1,59 @@
+# Changelog
+
+## 1.0.0 (2026-12-03)
+
+첫 공개 버전입니다. / First public release.
+
+### 한국어
+
+**그룹 (UnrealWorld 친구 방 호환)**
+- UnrealWorld의 친구 방과 같은 규격으로 그룹을 만들고 들어갈 수 있습니다. UnrealWorld를 쓰지 않아도 UnrealWorld 사용자와 같은 그룹에서 서로의 위치를 볼 수 있습니다.
+- 16자 그룹 코드로 그룹을 만들거나 입장합니다. 최대 5개까지 들어갈 수 있고, 참여한 그룹은 계정 전체에서 공유됩니다.
+- 그룹 멤버 목록에 각 멤버가 있는 지역이 나옵니다. 인스턴스 안에 있으면 "인스턴스 지역", 위치를 숨긴 멤버는 "숨김"으로 표시됩니다.
+- 그룹별 내 상태(캐릭터별): 온라인 / 내 위치 숨기기 / 오프라인.
+- "(캐릭터) 모든 그룹 오프라인": 이 캐릭터는 어떤 그룹에도 접속하지 않습니다. 켜 둔 동안에도 그룹별 상태를 미리 바꿔 둘 수 있고, 끄면 마지막으로 고른 상태가 바로 적용됩니다.
+- 그룹 관리: 채팅으로 초대(클릭하면 입장 창이 열리는 링크), 코드 복사, 이름 변경(그룹 전체에 반영), 나가기.
+- 귓속말, 배틀넷 귓속말, 파티, 길드 채팅에 올라온 그룹 코드를 클릭해 바로 입장할 수 있습니다.
+- 입장에 실패하면 이유를 알려 줍니다: 채팅 채널 칸 부족(최대 10개), 비밀번호 오류, 차단됨.
+
+**창과 설정**
+- 미니맵 버튼(드래그로 이동)과 `/mgr` 명령으로 창을 엽니다. `/mgr reset`은 창과 미니맵 버튼 위치를 초기화합니다.
+- 창은 그룹 / 길드 두 부분으로 나뉘고, 각각 설정 접기가 있습니다. 참여한 그룹 목록 외에는 기본으로 접혀 있습니다.
+- 캐릭터별로 저장되는 설정 앞에는 "(캐릭터)"가 붙습니다.
+
+**다른 애드온과 함께 쓸 때**
+- UnrealWorld가 켜져 있으면 이 애드온의 기능은 모두 꺼집니다. 그룹은 UnrealWorld가 맡습니다.
+- GuildHelper, MapUtils, OpenMap이 켜져 있으면 길드 기능만 꺼집니다. 회색으로 바뀐 설정에 마우스를 올리면 어느 애드온이 대신 동작하는지 보여 줍니다.
+
+**언어**
+- 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
+
+**아직 없는 것**
+- 길드원 위치 공유와 지도 표시는 다음 버전에서 추가됩니다. 길드 설정은 미리 들어 있습니다.
+
+### English
+
+**Groups (UnrealWorld friend-room compatible)**
+- Create and join groups that follow UnrealWorld's friend-room format. You don't need UnrealWorld to share locations with UnrealWorld users in the same group.
+- Create or join with a 16-character group code. Up to 5 groups; joined groups are shared across your account.
+- The member list shows each member's zone, "In instance" inside instances, and "Hidden" for members hiding their location.
+- Per-group status for each character: Online / Hide my location / Offline.
+- "(Character) All groups offline" keeps this character out of every group. You can still change each group's status while it is on; the last choice applies as soon as you turn it off.
+- Group actions: invite in chat (a link that opens the join prompt when clicked), copy code, rename (shared with the group), leave.
+- Click a group code posted in whispers, Battle.net whispers, party or guild chat to join.
+- A failed join tells you why: no free chat channel slot (max 10), wrong password, or banned.
+
+**Window and settings**
+- Open the window from the minimap button (drag to move) or `/mgr`. `/mgr reset` resets the window and minimap button positions.
+- The window has a Group part and a Guild part, each with its own settings fold. Everything except your joined groups starts collapsed.
+- Settings stored per character are marked "(Character)".
+
+**With other addons**
+- While UnrealWorld is enabled, all of this addon's features turn off and UnrealWorld handles groups.
+- While GuildHelper, MapUtils or OpenMap is enabled, only the guild features turn off. Hover a greyed setting to see which addon is handling it.
+
+**Languages**
+- Korean and English. Other client languages show English.
+
+**Not yet**
+- Guild member location sharing and map display come in a later version. The guild settings are already in place.

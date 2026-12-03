@@ -1,0 +1,103 @@
+# 배포 페이지용 문구 / Listing text
+
+CurseForge, Wago 등에 붙여 넣을 요약과 설명입니다. 변경 내역은 `CHANGELOG.md`를 그대로 씁니다.
+
+---
+
+## 요약 (Summary)
+
+**한국어**
+> UnrealWorld 친구 방과 호환되는 그룹 위치 공유. 쓰던 월드맵은 그대로 둡니다.
+
+**English**
+> Share locations in UnrealWorld-compatible groups while keeping your own world map.
+
+---
+
+## 애드온 설명 (Description) — 한국어
+
+### MiniGuildRadar (미니 길드 레이더)
+
+파티를 맺지 않은 친구, 길드원과 서로의 위치를 공유하는 WoW Forever용 애드온입니다.
+
+UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 월드맵을 통째로 바꾸기 때문에 Leatrix Maps 같은 지도 애드온과 함께 쓸 수 없습니다. MiniGuildRadar는 **위치 공유만** 맡고 쓰던 월드맵은 건드리지 않습니다. UnrealWorld와 같은 규격을 쓰므로 UnrealWorld 사용자와 같은 그룹에서 서로의 위치를 볼 수 있습니다.
+
+#### 그룹
+- **만들기 / 입장**: "그룹 만들기"를 누르면 16자 그룹 코드가 생깁니다. 친구에게 코드를 알려 주면 같은 그룹에 들어옵니다.
+- **최대 5개**: 참여한 그룹은 계정 전체에서 공유되어, 어느 캐릭터로 접속해도 같은 그룹에 들어갑니다.
+- **멤버 위치**: 멤버가 있는 지역이 목록에 나옵니다. 인스턴스 안이면 "인스턴스 지역", 위치를 숨긴 멤버는 "숨김"으로 표시됩니다.
+- **내 상태 (캐릭터별, 그룹별)**
+  - 온라인: 그룹에 접속하고 내 위치를 보냅니다.
+  - 내 위치 숨기기: 그룹에 접속해 다른 멤버 위치는 보지만, 내 위치는 보내지 않습니다.
+  - 오프라인: 이 캐릭터는 그 그룹에 접속하지 않습니다.
+- **(캐릭터) 모든 그룹 오프라인**: 이 캐릭터는 어떤 그룹에도 접속하지 않습니다. 켜 둔 동안에도 그룹별 상태를 미리 바꿔 둘 수 있고, 끄는 순간 마지막으로 고른 상태가 적용됩니다.
+- **그룹 관리**: 채팅으로 초대, 코드 복사, 이름 변경(그룹 전체에 반영), 나가기.
+
+#### 초대하기
+"채팅으로 초대"를 누르면 클릭할 수 있는 그룹 링크가 채팅 입력창에 들어갑니다. 귓속말, 배틀넷 귓속말, 파티, 길드 채팅에서 링크를 받은 사람은 클릭 한 번으로 입장할 수 있습니다. 일반 채팅이나 공개 채널에 올리면 누구나 들어올 수 있으니, 귓속말이나 배틀넷 귓속말로 보내는 것을 추천합니다.
+
+#### 사용법
+- 미니맵 버튼을 클릭하거나 `/mgr`을 입력하면 창이 열립니다. 미니맵 버튼은 드래그해서 옮길 수 있습니다.
+- `/mgr reset`: 창과 미니맵 버튼 위치를 처음으로 되돌립니다.
+- 앞에 "(캐릭터)"가 붙은 설정은 캐릭터마다 따로 저장됩니다.
+
+#### 다른 애드온과 함께 쓸 때
+- **UnrealWorld**가 켜져 있으면 이 애드온의 기능은 모두 꺼지고 UnrealWorld가 맡습니다. 같은 그룹에 두 번 들어가는 일이 없습니다.
+- **GuildHelper, MapUtils, OpenMap**이 켜져 있으면 길드 기능만 꺼집니다. 회색 설정에 마우스를 올리면 어느 애드온이 대신 동작하는지 보여 줍니다.
+
+#### 알아 둘 점
+- 그룹은 사설 채팅 채널을 씁니다. 그룹 하나가 채팅 채널 한 칸을 차지하며, 채널은 최대 10개입니다.
+- 사설 채널은 진영별로 나뉘므로 다른 진영 캐릭터와는 같은 그룹을 쓸 수 없습니다.
+- 위치는 같은 규격을 쓰는 애드온(MiniGuildRadar, UnrealWorld) 사용자끼리만 보입니다.
+- 길드원 위치 공유와 지도 표시는 다음 버전에서 추가됩니다.
+
+#### 언어
+한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
+
+#### 감사의 말
+그룹 기능은 UnrealWorld(제작: rikitikitavyy)의 친구 방 규격을 따르며, 일부 코드는 UnrealWorld의 MIT 라이선스 코드를 바탕으로 합니다. 라이선스 전문은 애드온 폴더의 `LICENSE.txt`에 있습니다. UnrealWorld의 지도 그림은 쓰지 않습니다.
+
+---
+
+## Description — English
+
+### MiniGuildRadar
+
+A WoW Forever addon for sharing locations with friends and guildmates who aren't in your party.
+
+UnrealWorld's friend rooms show locations without a party, but UnrealWorld replaces the whole world map, so it can't be used with map addons such as Leatrix Maps. MiniGuildRadar **only shares locations** and leaves your world map alone. It uses the same format as UnrealWorld, so you and UnrealWorld users in the same group can see each other.
+
+#### Groups
+- **Create / join**: "Create group" makes a 16-character group code. Give the code to friends and they join the same group.
+- **Up to 5**: joined groups are shared across your account, so every character joins the same groups.
+- **Member locations**: the list shows each member's zone, "In instance" inside instances, and "Hidden" for members hiding their location.
+- **My status (per character, per group)**
+  - Online: join the group and send my location.
+  - Hide my location: join and see the others, but don't send my location.
+  - Offline: this character doesn't join that group.
+- **(Character) All groups offline**: this character joins no group. You can still change each group's status while it is on; the last choice applies as soon as you turn it off.
+- **Manage group**: invite in chat, copy code, rename (shared with the group), leave.
+
+#### Inviting
+"Invite in chat" puts a clickable group link in the chat box. Anyone who gets it in a whisper, Battle.net whisper, party or guild chat can join with one click. Anyone who sees a code can join, so whispers or Battle.net whispers are the safest place to send it.
+
+#### Usage
+- Click the minimap button or type `/mgr` to open the window. Drag the minimap button to move it.
+- `/mgr reset`: put the window and minimap button back where they started.
+- Settings marked "(Character)" are stored per character.
+
+#### With other addons
+- While **UnrealWorld** is enabled, all of this addon's features turn off and UnrealWorld handles them, so you never join a group twice.
+- While **GuildHelper, MapUtils or OpenMap** is enabled, only the guild features turn off. Hover a greyed setting to see which addon is handling it.
+
+#### Good to know
+- Groups use private chat channels. Each group takes one chat channel slot, and there are 10 at most.
+- Private channels are per faction, so characters of the other faction can't share a group with you.
+- Locations are only visible between users of addons that speak the same format (MiniGuildRadar, UnrealWorld).
+- Guild member location sharing and map display come in a later version.
+
+#### Languages
+Korean and English. Other client languages show English.
+
+#### Credits
+Groups follow the friend-room format of UnrealWorld (by rikitikitavyy), and parts of the code are based on UnrealWorld's MIT-licensed code. The full licence is in `LICENSE.txt` in the addon folder. No UnrealWorld map art is used.
