@@ -183,7 +183,7 @@ local function Row(i)
   r.name:SetWordWrap(false)
   r:SetScript("OnClick", function(self)
     UI.openCode = (UI.openCode ~= self.code) and self.code or nil
-    UI.detailMode = nil
+    UI.detailMode, UI.manageExpanded = nil, false
     Layout()
   end)
   UI.roomRows[i] = r
@@ -206,10 +206,31 @@ local function MemberLine(i)
   return m
 end
 
+-- "+ text" / "- text" heading that opens and closes a section
+local function FoldButton(text, onClick, parent, width)
+  local b = CreateFrame("Button", nil, parent or frame)
+  b:SetSize(width or (W - 2 * PAD), 16)
+  b:SetNormalFontObject(GameFontNormalSmall)
+  b:SetHighlightFontObject(GameFontHighlightSmall)
+  b:SetScript("OnClick", onClick)
+  b:SetText(PLUS .. text)   -- the button's font string exists only after SetText
+  local fs = b:GetFontString()
+  if fs then
+    fs:ClearAllPoints()
+    fs:SetPoint("LEFT", b, "LEFT", 0, 0)
+  end
+  return b
+end
+
 local function CreateDetail()
   local d = CreateFrame("Frame", nil, frame)
   d:SetWidth(INNER - 12)
   d.members = {}
+  d.manageToggle = FoldButton(L.roomManage, function()
+    UI.manageExpanded = not UI.manageExpanded
+    UI.detailMode = nil
+    Layout()
+  end, d, INNER - 12)
   d.why = Font(d, "GameFontRedSmall")
   d.why:SetJustifyH("LEFT")
   d.why:SetWidth(INNER - 12)
@@ -306,6 +327,22 @@ local function LayoutDetail(room)
   for i = #list + 1, #d.members do d.members[i]:Hide() end
   y = y - 4
 
+  -- invite / copy / rename / leave / hide: their own fold, closed by default
+  d.manageToggle:SetText((UI.manageExpanded and MINUS or PLUS) .. L.roomManage)
+  Place(d.manageToggle, 0, y, d)
+  y = y - 18
+  d.hideCheck:SetChecked(room.hide and true or false)
+  if not UI.manageExpanded then
+    for _, w in ipairs({ d.inviteBtn, d.copyBtn, d.copyEdit, d.copyHint, d.renameBtn, d.leaveBtn, d.renameEdit,
+      d.hideCheck, d.hideLabel }) do
+      w:Hide()
+    end
+    d:SetHeight(-y)
+    return -y
+  end
+  d.hideCheck:Show()
+  d.hideLabel:Show()
+
   local half = (INNER - 12 - 4) / 2
   local copying, renaming = UI.detailMode == "copy", UI.detailMode == "rename"
   d.inviteBtn:SetShown(not copying)
@@ -333,7 +370,6 @@ local function LayoutDetail(room)
   end
   y = y - BTN_H - 2
 
-  d.hideCheck:SetChecked(room.hide and true or false)
   Place(d.hideCheck, -2, y, d)
   y = y - 22
 
@@ -422,22 +458,6 @@ local function LayoutRooms(y)
     y = y - UI.status:GetStringHeight() - 4
   end
   return y - 2
-end
-
--- "+ text" / "- text" heading that opens and closes a section
-local function FoldButton(text, onClick)
-  local b = CreateFrame("Button", nil, frame)
-  b:SetSize(W - 2 * PAD, 16)
-  b:SetNormalFontObject(GameFontNormalSmall)
-  b:SetHighlightFontObject(GameFontHighlightSmall)
-  b:SetScript("OnClick", onClick)
-  b:SetText(PLUS .. text)   -- the button's font string exists only after SetText
-  local fs = b:GetFontString()
-  if fs then
-    fs:ClearAllPoints()
-    fs:SetPoint("LEFT", b, "LEFT", 0, 0)
-  end
-  return b
 end
 
 local function CreateRoomWidgets()
@@ -592,6 +612,8 @@ function UI.Open(opts)
   Create()
   UI.expanded = (opts and opts.expanded) and true or false
   UI.roomExpanded = nil   -- create / join: closed, unless there are no rooms yet
+  UI.manageExpanded = false
+  UI.openCode, UI.detailMode = nil, nil   -- every room starts closed: only the room rows show
   UI.showNotice = (opts and opts.notice) and true or false
   frame:Show()
   Layout()
