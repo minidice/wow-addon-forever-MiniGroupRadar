@@ -1,6 +1,6 @@
 ## Interface: 16001
-## Title: MiniGuildRadar
-## Title-koKR: 미니 길드 레이더
+## Title: MiniGroupRadar
+## Title-koKR: 미니 그룹 레이더
 ## Notes: Share locations in UnrealWorld-compatible groups, without replacing your world map. /mgr
 ## Notes-koKR: UnrealWorld 호환 그룹 위치 공유. 월드맵은 그대로 둡니다. /mgr
 ## Author: minidice

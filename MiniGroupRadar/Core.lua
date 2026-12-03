@@ -53,6 +53,9 @@ function Core.Blocked(feature)
   return blocked[feature]
 end
 
+-- The saved variables keep the addon's earlier name (MiniGuildRadarDB / MiniGuildRadarCharDB) on purpose:
+-- test builds were called MiniGuildRadar, and their saved files carry over by renaming the file alone.
+
 -- Joined friend rooms, account-wide (every character joins the same rooms):
 -- { { code, name, nameAt }, ... }, at most 5, in popup order. (My status per group is per character: roomState.)
 function Core.Rooms()

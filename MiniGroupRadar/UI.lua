@@ -602,7 +602,7 @@ end
 -- ---------------------------------------------------------------------------
 local function Create()
   if frame then return end
-  frame = CreateFrame("Frame", "MiniGuildRadarFrame", UIParent, "BackdropTemplate")
+  frame = CreateFrame("Frame", "MiniGroupRadarFrame", UIParent, "BackdropTemplate")
   UI.frame = frame
   frame:Hide()
   frame:SetWidth(W)
@@ -624,7 +624,7 @@ local function Create()
     if left and top then Core.Set("framePos", { "TOPLEFT", left, top }) end
     ApplyPosition()             -- re-anchor by the top edge
   end)
-  tinsert(UISpecialFrames, "MiniGuildRadarFrame")
+  tinsert(UISpecialFrames, "MiniGroupRadarFrame")
 
   local title = Font(frame, "GameFontNormal")
   title:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -10)
@@ -732,12 +732,12 @@ function UI.ResetPositions()
   if ns.MinimapButton then ns.MinimapButton.Place() end
 end
 
-SLASH_MINIGUILDRADAR1 = "/mgr"
-SlashCmdList.MINIGUILDRADAR = function(msg)
+SLASH_MINIGROUPRADAR1 = "/mgr"
+SlashCmdList.MINIGROUPRADAR = function(msg)
   msg = strtrim(msg or ""):lower()
   if msg == "reset" then
     UI.ResetPositions()
-    print("|cffffd100MiniGuildRadar|r: " .. L.resetDone)
+    print("|cffffd100MiniGroupRadar|r: " .. L.resetDone)
   else
     UI.Toggle()
   end

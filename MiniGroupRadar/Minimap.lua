@@ -48,7 +48,7 @@ end
 
 local function Create()
   if button or not Minimap then return end
-  local b = CreateFrame("Button", "MiniGuildRadarMinimapButton", Minimap)
+  local b = CreateFrame("Button", "MiniGroupRadarMinimapButton", Minimap)
   button = b
   b:SetSize(31, 31)
   b:SetFrameStrata("MEDIUM")

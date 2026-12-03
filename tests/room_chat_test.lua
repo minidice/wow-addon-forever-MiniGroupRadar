@@ -41,7 +41,7 @@ local all = true
 for _, e in ipairs(LINKED) do all = all and H.filters["CHAT_MSG_" .. e] ~= nil and #H.filters["CHAT_MSG_" .. e] > 0 end
 H.check("linkify_events", all)
 
-local link = "|Haddon:MiniGuildRadar:room:" .. VALID .. "|h[" .. L.roomLink:format("UW-2345-6789-ABCD-EFGR") .. "]|h"
+local link = "|Haddon:MiniGroupRadar:room:" .. VALID .. "|h[" .. L.roomLink:format("UW-2345-6789-ABCD-EFGR") .. "]|h"
 local hide, text, sender = Filter("CHAT_MSG_SAY", "들어와 uw-2345-6789-abcd-efgr ㅎ", "가나 하나")
 H.check("linkify_code", hide == false and text:find(link, 1, true) ~= nil and text:sub(1, 10) == "들어와 "
   and text:sub(-4) == " ㅎ" and sender == "가나 하나")
@@ -58,13 +58,13 @@ H.check("linkify_leaves_others", res[1] == false and res[2] == nil and res2[1] =
 local cb = H.callbacks.SetItemRef and H.callbacks.SetItemRef[1]
 H.check("link_callback_registered", cb ~= nil)
 UI.Close()
-cb(nil, "addon:MiniGuildRadar:room:" .. VALID)
+cb(nil, "addon:MiniGroupRadar:room:" .. VALID)
 H.check("link_click_fills_code", UI.frame:IsShown() and UI.codeEdit:GetText() == "UW-2345-6789-ABCD-EFGR"
   and UI.codeEdit:HasFocus())
 UI.Close()
 UI.codeEdit:SetText("")
 cb(nil, "item:123")
-cb(nil, "addon:MiniGuildRadar:room:23456789ABCDEFGS")
+cb(nil, "addon:MiniGroupRadar:room:23456789ABCDEFGS")
 H.check("link_click_others_ignored", not UI.frame:IsShown() and UI.codeEdit:GetText() == "")
 
 -- the game's notices about room channels stay out of chat
@@ -95,7 +95,7 @@ H.check("wrong_password_notice_hidden", wrong)
 -- UnrealWorld does the rooms: hands off
 ns, R, UI, L, RC = Fresh({ db = { rooms = { { code = VALID } } }, loaded = { UnrealWorld = true } })
 res = { H.filters.CHAT_MSG_SAY[1](nil, "CHAT_MSG_SAY", "들어와 uw-2345-6789-abcd-efgr") }
-H.callbacks.SetItemRef[1](nil, "addon:MiniGuildRadar:room:" .. VALID)
+H.callbacks.SetItemRef[1](nil, "addon:MiniGroupRadar:room:" .. VALID)
 StaticPopup_Show("CHAT_CHANNEL_PASSWORD", "UW23456789")
 H.check("blocked_chat_off", res[1] == false and res[2] == nil and not (UI.frame and UI.frame:IsShown())
   and not Hidden() and Notice("CHAT_MSG_CHANNEL_NOTICE", "YOU_JOINED", "UW23456789") == false)

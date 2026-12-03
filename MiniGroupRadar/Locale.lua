@@ -4,7 +4,7 @@
 local _, ns = ...
 
 local L = {
-  title = "MiniGuildRadar",
+  title = "MiniGroupRadar",
   welcome = "Your location is shared with your guild. Uncheck it under Guild settings if you don't want that.",
   settings = "Settings",
   sectionGroup = "Group",
@@ -58,7 +58,7 @@ local L = {
 
 if GetLocale() == "koKR" then
   local ko = {
-    title = "MiniGuildRadar",
+    title = "MiniGroupRadar",
     welcome = "내 위치가 길드원에게 공유됩니다. 원치 않으면 아래 길드 설정에서 체크를 해제하세요.",
     settings = "설정",
     sectionGroup = "그룹",

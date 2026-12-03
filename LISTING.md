@@ -16,11 +16,11 @@ CurseForge, Wago 등에 붙여 넣을 요약과 설명입니다. 변경 내역�
 
 ## 애드온 설명 (Description) — 한국어
 
-### MiniGuildRadar (미니 길드 레이더)
+### MiniGroupRadar (미니 그룹 레이더)
 
 파티를 맺지 않은 친구, 길드원과 서로의 위치를 공유하는 WoW Forever용 애드온입니다.
 
-UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 월드맵을 통째로 바꾸기 때문에 Leatrix Maps 같은 지도 애드온과 함께 쓸 수 없습니다. MiniGuildRadar는 **위치 공유만** 맡고 쓰던 월드맵은 건드리지 않습니다. UnrealWorld와 같은 규격을 쓰므로 UnrealWorld 사용자와 같은 그룹에서 서로의 위치를 볼 수 있습니다.
+UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 월드맵을 통째로 바꾸기 때문에 Leatrix Maps 같은 지도 애드온과 함께 쓸 수 없습니다. MiniGroupRadar는 **위치 공유만** 맡고 쓰던 월드맵은 건드리지 않습니다. UnrealWorld와 같은 규격을 쓰므로 UnrealWorld 사용자와 같은 그룹에서 서로의 위치를 볼 수 있습니다.
 
 #### 그룹
 - **만들기 / 입장**: "그룹 만들기"를 누르면 16자 그룹 코드가 생깁니다. 친구에게 코드를 알려 주면 같은 그룹에 들어옵니다.
@@ -48,7 +48,7 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 #### 알아 둘 점
 - 그룹은 사설 채팅 채널을 씁니다. 그룹 하나가 채팅 채널 한 칸을 차지하며, 채널은 최대 10개입니다.
 - 사설 채널은 진영별로 나뉘므로 다른 진영 캐릭터와는 같은 그룹을 쓸 수 없습니다.
-- 위치는 같은 규격을 쓰는 애드온(MiniGuildRadar, UnrealWorld) 사용자끼리만 보입니다.
+- 위치는 같은 규격을 쓰는 애드온(MiniGroupRadar, UnrealWorld) 사용자끼리만 보입니다.
 - 길드원 위치 공유와 지도 표시는 다음 버전에서 추가됩니다.
 
 #### 언어
@@ -61,11 +61,11 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 
 ## Description — English
 
-### MiniGuildRadar
+### MiniGroupRadar
 
 A WoW Forever addon for sharing locations with friends and guildmates who aren't in your party.
 
-UnrealWorld's friend rooms show locations without a party, but UnrealWorld replaces the whole world map, so it can't be used with map addons such as Leatrix Maps. MiniGuildRadar **only shares locations** and leaves your world map alone. It uses the same format as UnrealWorld, so you and UnrealWorld users in the same group can see each other.
+UnrealWorld's friend rooms show locations without a party, but UnrealWorld replaces the whole world map, so it can't be used with map addons such as Leatrix Maps. MiniGroupRadar **only shares locations** and leaves your world map alone. It uses the same format as UnrealWorld, so you and UnrealWorld users in the same group can see each other.
 
 #### Groups
 - **Create / join**: "Create group" makes a 16-character group code. Give the code to friends and they join the same group.
@@ -93,7 +93,7 @@ UnrealWorld's friend rooms show locations without a party, but UnrealWorld repla
 #### Good to know
 - Groups use private chat channels. Each group takes one chat channel slot, and there are 10 at most.
 - Private channels are per faction, so characters of the other faction can't share a group with you.
-- Locations are only visible between users of addons that speak the same format (MiniGuildRadar, UnrealWorld).
+- Locations are only visible between users of addons that speak the same format (MiniGroupRadar, UnrealWorld).
 - Guild member location sharing and map display come in a later version.
 
 #### Languages

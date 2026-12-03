@@ -17,7 +17,7 @@ end
 MiniGuildRadarCharDB = nil
 local ns = H.Load(FILES, Seed())
 local L, C = ns.L, ns.Core
-local b = MiniGuildRadarMinimapButton
+local b = MiniGroupRadarMinimapButton
 H.check("minimap_button_exists", b ~= nil and b:IsShown() and b:GetParent() == Minimap)
 
 -- left click toggles the popup
@@ -55,14 +55,14 @@ local fakeRoom = { MAX = 5, List = function() return { { code = "A" }, { code = 
 H.loaded = { UnrealWorld = true }
 MiniGuildRadarCharDB = nil
 ns = H.Load(FILES, Seed({ Room = fakeRoom }))
-b = MiniGuildRadarMinimapButton
+b = MiniGroupRadarMinimapButton
 b._scripts.OnEnter(b)
 set = Lines()
 H.check("tooltip_blocked_reason", set[ns.L.blocked:format("UnrealWorld")] == true and not set[ns.L.tipShareOn])
 H.check("tooltip_no_rooms_when_rooms_blocked", not set[ns.L.tipRooms:format(2, 5)])
 H.loaded = {}
 ns = H.Load(FILES, Seed({ Room = fakeRoom }))
-b = MiniGuildRadarMinimapButton
+b = MiniGroupRadarMinimapButton
 b._scripts.OnEnter(b)
 set = Lines()
 H.check("tooltip_rooms_count", set[ns.L.tipRooms:format(2, 5)] == true)

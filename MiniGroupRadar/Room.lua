@@ -372,7 +372,7 @@ end
 local function Announce(m, r)
   if not (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage) then return end
   local e = Saved(r.code)
-  DEFAULT_CHAT_FRAME:AddMessage("|cffffd100MiniGuildRadar|r: "
+  DEFAULT_CHAT_FRAME:AddMessage("|cffffd100MiniGroupRadar|r: "
     .. L.roomJoinedChat:format(m.short or m.full, e and NameOf(e) or ""), 0.5, 0.83, 1)
 end
 
@@ -539,7 +539,7 @@ end)
 -- ---------------------------------------------------------------------------
 -- Chat: invites, room codes as links, the game's channel notices and password prompt
 -- ---------------------------------------------------------------------------
-local LINK = "addon:MiniGuildRadar:room:"
+local LINK = "addon:MiniGroupRadar:room:"
 local LINK_COLOR = "|cff80d4ff"
 
 local function OpenChat(text)

@@ -14,12 +14,12 @@ end
 -- /mgr opens and closes
 local ns, UI, C, L = Fresh(nil)
 H.check("starts_hidden", UI.frame ~= nil and not UI.frame:IsShown())
-SlashCmdList.MINIGUILDRADAR("")
+SlashCmdList.MINIGROUPRADAR("")
 H.check("slash_opens", UI.frame:IsShown())
-SlashCmdList.MINIGUILDRADAR("")
+SlashCmdList.MINIGROUPRADAR("")
 H.check("slash_closes", not UI.frame:IsShown())
-H.check("slash_name", SLASH_MINIGUILDRADAR1 == "/mgr")
-H.check("esc_closes", InList(UISpecialFrames, "MiniGuildRadarFrame"))
+H.check("slash_name", SLASH_MINIGROUPRADAR1 == "/mgr")
+H.check("esc_closes", InList(UISpecialFrames, "MiniGroupRadarFrame"))
 H.check("toggle_via_ui", (function() UI.Toggle(); local a = UI.frame:IsShown(); UI.Toggle(); return a and not UI.frame:IsShown() end)())
 
 -- settings start collapsed every time the window opens
@@ -84,12 +84,12 @@ UI.Open()
 p, rel, rp, x, y = UI.frame:GetPoint()
 H.check("saved_position_used", p == "TOPLEFT" and rel == UIParent and rp == "BOTTOMLEFT" and x == 5000 and y == 5000)
 H.check("clamped_to_screen", UI.frame:IsClampedToScreen() == true)
-SlashCmdList.MINIGUILDRADAR("reset")
+SlashCmdList.MINIGROUPRADAR("reset")
 p, rel, rp, x, y = UI.frame:GetPoint()
 H.check("reset_restores_positions", C.Get("framePos") == nil and C.Get("minimapAngle") == 225
   and p == "TOP" and rel == UIParent and rp == "CENTER" and x == 0 and y == 200)
 H.check("reset_prints", (H.printed[#H.printed] or ""):find(L.resetDone, 1, true) ~= nil)
-local _, _, _, mx = MiniGuildRadarMinimapButton:GetPoint()
+local _, _, _, mx = MiniGroupRadarMinimapButton:GetPoint()
 H.check("reset_moves_minimap_button", mx < 0)
 H.check("reset_keeps_window_open", UI.frame:IsShown())
 

@@ -1,4 +1,4 @@
--- Stubbed WoW Forever API for MiniGuildRadar tests. Run through tests/run_tests.py (Lua 5.1 via lupa).
+-- Stubbed WoW Forever API for MiniGroupRadar tests. Run through tests/run_tests.py (Lua 5.1 via lupa).
 -- Each *_test.lua does dofile("tests/harness.lua") and then H.Load(...).
 local realPrint = print
 
@@ -363,16 +363,16 @@ function H.Load(files, ns)
   ResetChatStubs()
   UISpecialFrames, SlashCmdList = {}, {}
   for k in pairs(_G) do
-    if type(k) == "string" and (k:match("^MiniGuildRadar") and k ~= "MiniGuildRadarCharDB" and k ~= "MiniGuildRadarDB" or k:match("^SLASH_")) then
+    if type(k) == "string" and (k:match("^MiniGroupRadar") and k ~= "MiniGuildRadarCharDB" and k ~= "MiniGuildRadarDB" or k:match("^SLASH_")) then
       _G[k] = nil
     end
   end
   ns = ns or {}
   for _, file in ipairs(files) do
-    local chunk = assert(loadfile("MiniGuildRadar/" .. file))
-    chunk("MiniGuildRadar", ns)
+    local chunk = assert(loadfile("MiniGroupRadar/" .. file))
+    chunk("MiniGroupRadar", ns)
   end
-  H.Fire("ADDON_LOADED", "MiniGuildRadar")
+  H.Fire("ADDON_LOADED", "MiniGroupRadar")
   H.Fire("PLAYER_LOGIN")
   return ns
 end

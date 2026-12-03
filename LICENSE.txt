@@ -1,6 +1,6 @@
-MiniGuildRadar - licence and credits
+MiniGroupRadar - licence and credits
 
-1. MiniGuildRadar - MIT License
+1. MiniGroupRadar - MIT License
 
 Copyright (c) 2026 minidice
 
