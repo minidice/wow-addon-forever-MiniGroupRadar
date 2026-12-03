@@ -20,6 +20,8 @@
 - "(캐릭터) 길드원에게 위치 공유"(기본 켜짐)가 켜져 있으면 내 위치를 길드에 보냅니다. OpenMap 형식이라 UnrealWorld, GuildHelper, MapUtils, OpenMap 계열 애드온을 쓰는 길드원의 지도에 내가 보입니다.
 - 움직이는 동안 10초, 서 있으면 60초마다 보냅니다.
 - 인스턴스 안, 배틀넷 오프라인 표시, 공유를 끈 경우에는 보내지 않고, 다른 사람 지도에서 내 위치를 지웁니다.
+- "(캐릭터) 길드원 위치 보기"가 켜져 있으면 Forever에서 쓰이는 길드 위치 형식 8가지(UnrealWorld, OpenMap 계열, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship)를 모두 읽어, 창의 길드 부분에 이름(직업 색)과 지역을 보여 줍니다. 최대 10명까지 보이고 나머지는 숫자로 표시됩니다. 인스턴스 안에서도 다른 길드원 위치는 계속 받습니다.
+- `/mgr test`: 테스트 모드. 내 길드 위치도 목록에 보여서 혼자서도 받기가 되는지 확인할 수 있습니다.
 
 **창과 설정**
 - 미니맵 버튼(드래그로 이동)과 `/mgr` 명령으로 창을 엽니다. `/mgr reset`은 창과 미니맵 버튼 위치를 초기화합니다.
@@ -34,7 +36,7 @@
 - 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
 
 **아직 없는 것**
-- 길드원 위치를 받아 지도에 표시하는 기능은 다음 버전에서 추가됩니다.
+- 길드원과 그룹 멤버를 월드맵에 점으로 표시하는 기능은 다음 버전에서 추가됩니다.
 
 ### English
 
@@ -52,6 +54,8 @@
 - With "(Character) Share my location with the guild" on (the default), your location goes to your guild in the OpenMap format, so guild members using UnrealWorld, GuildHelper, MapUtils or OpenMap-compatible addons see you on their maps.
 - Sent every 10 s while you move, every 60 s while you stand still.
 - Not sent inside instances, while appearing offline on Battle.net, or with sharing off; your marker is then removed from others' maps.
+- With "(Character) Show guild members" on, all 8 guild location formats used on Forever (UnrealWorld, OpenMap-compatible, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship) are read, and the window's Guild part lists each member's name (in class colour) and zone. Up to 10 are listed; the rest are counted. Others' locations keep coming while you are inside an instance.
+- `/mgr test`: test mode. Your own guild location shows in the list too, so you can check receiving on your own.
 
 **Window and settings**
 - Open the window from the minimap button (drag to move) or `/mgr`. `/mgr reset` resets the window and minimap button positions.
@@ -66,4 +70,4 @@
 - Korean and English. Other client languages show English.
 
 **Not yet**
-- Receiving guild members' locations and showing them on the map come in a later version.
+- Showing guild and group members as dots on the world map comes in a later version.

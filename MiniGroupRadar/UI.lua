@@ -314,6 +314,68 @@ local function CreateDetail()
   UI.detail = d
 end
 
+-- ---------------------------------------------------------------------------
+-- Guild members sharing their location (ns.Guild.Members)
+-- ---------------------------------------------------------------------------
+local GUILD_MAX = 10
+UI.guildLines = {}
+
+local function GuildLine(i)
+  local line = UI.guildLines[i]
+  if line then return line end
+  line = CreateFrame("Frame", nil, frame)
+  line:SetSize(INNER - 8, MEMBER_H)
+  line.name = Font(line)
+  line.name:SetPoint("LEFT", line, "LEFT", 0, 0)
+  line.name:SetJustifyH("LEFT")
+  line.where = Font(line, "GameFontDisableSmall")
+  line.where:SetPoint("RIGHT", line, "RIGHT", 0, 0)
+  line.where:SetJustifyH("RIGHT")
+  UI.guildLines[i] = line
+  return line
+end
+
+-- the guild list from y down; returns the new y. Nothing while another addon shows guild members.
+local function LayoutGuild(y)
+  local list, empty = {}, nil
+  if Core.Blocked("guildShow") then
+    -- the guild settings name the addon that does it
+  elseif not IsInGuild() then
+    empty = L.guildNoGuild
+  elseif Core.Get("guildShow") ~= true then
+    empty = L.guildShowOff
+  else
+    list = ns.Guild and ns.Guild.Members() or {}
+    if #list == 0 then empty = L.guildNone end
+  end
+  local n = math.min(#list, GUILD_MAX)
+  for i = 1, n do
+    local m, line = list[i], GuildLine(i)
+    line.name:SetText(m.me and (m.name .. " " .. L.you) or m.name)
+    local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class or ""]
+    if c then line.name:SetTextColor(c.r, c.g, c.b) else line.name:SetTextColor(1, 1, 1) end
+    line.where:SetText(m.zone or "")
+    Place(line, PAD + 4, y)
+    line:Show()
+    y = y - MEMBER_H
+  end
+  for i = n + 1, #UI.guildLines do UI.guildLines[i]:Hide() end
+  local more = #list - n
+  UI.guildMore:SetShown(more > 0)
+  if more > 0 then
+    UI.guildMore:SetText(L.guildMore:format(more))
+    Place(UI.guildMore, PAD + 4, y)
+    y = y - 14
+  end
+  UI.guildEmpty:SetShown(empty ~= nil)
+  if empty then
+    UI.guildEmpty:SetText(empty)
+    Place(UI.guildEmpty, PAD + 4, y)
+    y = y - UI.guildEmpty:GetStringHeight() - 4
+  end
+  return y
+end
+
 -- Lays out the open room's details inside UI.detail; returns its height.
 local function LayoutDetail(room)
   local d = UI.detail
@@ -569,6 +631,15 @@ function Layout()
   y = y - 10
   Place(UI.guildHeader, PAD, y)
   y = y - 16
+  local okG, guildY = pcall(LayoutGuild, y)
+  if okG then
+    y = guildY
+  else
+    for _, line in ipairs(UI.guildLines) do line:Hide() end
+    UI.guildMore:Hide()
+    UI.guildEmpty:Hide()
+    if geterrorhandler then geterrorhandler()(guildY) end
+  end
   Place(UI.guildSoon, PAD, y)
   y = y - UI.guildSoon:GetStringHeight() - 4
   UI.settingsToggle:SetText((UI.expanded and MINUS or PLUS) .. L.guildSettings)
@@ -656,6 +727,10 @@ local function Create()
   -- guild section: guild settings
   UI.guildHeader = Font(frame, "GameFontNormal")
   UI.guildHeader:SetText(L.sectionGuild)
+  UI.guildEmpty = Font(frame, "GameFontDisableSmall")
+  UI.guildEmpty:SetJustifyH("LEFT")
+  UI.guildEmpty:SetWidth(W - 2 * PAD - 8)
+  UI.guildMore = Font(frame, "GameFontDisableSmall")
   UI.guildSoon = Font(frame, "GameFontDisableSmall")
   UI.guildSoon:SetJustifyH("LEFT")
   UI.guildSoon:SetWidth(W - 2 * PAD - 8)
@@ -738,6 +813,9 @@ SlashCmdList.MINIGROUPRADAR = function(msg)
   if msg == "reset" then
     UI.ResetPositions()
     print("|cffffd100MiniGroupRadar|r: " .. L.resetDone)
+  elseif msg == "test" and ns.Guild then
+    ns.Guild.SetTest(not ns.Guild.test)
+    print("|cffffd100MiniGroupRadar|r: " .. (ns.Guild.test and L.testOn or L.testOff))
   else
     UI.Toggle()
   end

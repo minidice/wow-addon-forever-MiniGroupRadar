@@ -248,6 +248,15 @@ strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 function GetCursorPosition() return H.cursor[1], H.cursor[2] end
 function GetLocale() return H.state.locale end
 function IsInGuild() return H.state.inGuild end
+-- guild roster: H.roster = { { name = "Name", class = "MAGE", level = 30, online = true }, ... }
+H.roster, H.rosterAsked = {}, 0
+function GetNumGuildMembers() return #H.roster, #H.roster end
+function GetGuildRosterInfo(i)
+  local r = H.roster[i]
+  if not r then return nil end
+  return r.name, "Member", 1, r.level or 1, r.class or "", "", "", "", r.online ~= false, 0, r.class
+end
+C_GuildInfo = { GuildRoster = function() H.rosterAsked = H.rosterAsked + 1 end }
 function InCombatLockdown() return H.state.inCombat end
 function GetTime() return H.now end
 function GetServerTime() return H.serverTime end
@@ -357,7 +366,8 @@ end
 -- ---------------------------------------------------------------------------
 -- Loads addon files fresh. H.loaded, H.state and MiniGuildRadarCharDB keep what the test set.
 -- ns may be passed in to pre-seed modules (e.g. a fake ns.Room).
-function H.Load(files, ns)
+-- opts.noLogin: stop after ADDON_LOADED (the test fires PLAYER_LOGIN itself)
+function H.Load(files, ns, opts)
   for i = #eventFrames, 1, -1 do eventFrames[i] = nil end
   H.after, H.printed = {}, {}
   ResetChatStubs()
@@ -373,6 +383,6 @@ function H.Load(files, ns)
     chunk("MiniGroupRadar", ns)
   end
   H.Fire("ADDON_LOADED", "MiniGroupRadar")
-  H.Fire("PLAYER_LOGIN")
+  if not (opts and opts.noLogin) then H.Fire("PLAYER_LOGIN") end
   return ns
 end

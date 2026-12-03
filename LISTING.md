@@ -36,12 +36,15 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 #### 길드 위치 공유
 "(캐릭터) 길드원에게 위치 공유"(기본 켜짐)가 켜져 있으면 내 위치를 길드에 보냅니다. 많은 애드온이 함께 쓰는 OpenMap 형식이라 UnrealWorld, GuildHelper, MapUtils, OpenMap 계열 애드온을 쓰는 길드원의 지도에 내가 보입니다. 인스턴스 안, 배틀넷 오프라인 표시, 공유를 끈 경우에는 보내지 않고 다른 사람 지도에서 내 위치를 지웁니다. 처음 접속하면 이 사실을 알려 주는 창이 한 번 열립니다.
 
+"(캐릭터) 길드원 위치 보기"가 켜져 있으면 Forever에서 쓰이는 길드 위치 형식 8가지(UnrealWorld, OpenMap 계열, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship)를 모두 읽습니다. 위치를 공유 중인 길드원이 창의 길드 부분에 이름(직업 색)과 지역으로 나옵니다. 인스턴스 안에 있어도 다른 길드원 위치는 계속 받습니다.
+
 #### 초대하기
 "채팅으로 초대"를 누르면 클릭할 수 있는 그룹 링크가 채팅 입력창에 들어갑니다. 귓속말, 배틀넷 귓속말, 파티, 길드 채팅에서 링크를 받은 사람은 클릭 한 번으로 입장할 수 있습니다. 일반 채팅이나 공개 채널에 올리면 누구나 들어올 수 있으니, 귓속말이나 배틀넷 귓속말로 보내는 것을 추천합니다.
 
 #### 사용법
 - 미니맵 버튼을 클릭하거나 `/mgr`을 입력하면 창이 열립니다. 미니맵 버튼은 드래그해서 옮길 수 있습니다.
 - `/mgr reset`: 창과 미니맵 버튼 위치를 처음으로 되돌립니다.
+- `/mgr test`: 테스트 모드를 켜고 끕니다. 내 길드 위치도 목록에 보여서 혼자서도 받기가 되는지 확인할 수 있습니다.
 - 앞에 "(캐릭터)"가 붙은 설정은 캐릭터마다 따로 저장됩니다.
 
 #### 다른 애드온과 함께 쓸 때
@@ -52,7 +55,7 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 - 그룹은 사설 채팅 채널을 씁니다. 그룹 하나가 채팅 채널 한 칸을 차지하며, 채널은 최대 10개입니다.
 - 사설 채널은 진영별로 나뉘므로 다른 진영 캐릭터와는 같은 그룹을 쓸 수 없습니다.
 - 그룹 위치는 같은 규격을 쓰는 애드온(MiniGroupRadar, UnrealWorld) 사용자끼리만 보입니다.
-- 길드원 위치를 받아 지도에 표시하는 기능은 다음 버전에서 추가됩니다. 지금은 내 위치를 보내기만 합니다.
+- 길드원과 그룹 멤버를 월드맵에 점으로 표시하는 기능은 다음 버전에서 추가됩니다. 지금은 창의 목록으로 보여 줍니다.
 
 #### 언어
 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
@@ -84,12 +87,15 @@ UnrealWorld's friend rooms show locations without a party, but UnrealWorld repla
 #### Guild location sharing
 With "(Character) Share my location with the guild" on (the default), your location goes to your guild in the OpenMap format that many addons share, so guild members using UnrealWorld, GuildHelper, MapUtils or OpenMap-compatible addons see you on their maps. Nothing is sent inside instances, while appearing offline on Battle.net, or with sharing off, and your marker is removed from others' maps. A window tells you about this once, the first time you log in.
 
+With "(Character) Show guild members" on, all 8 guild location formats used on Forever (UnrealWorld, OpenMap-compatible, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship) are read. Guild members sharing their location are listed in the window's Guild part with their name (in class colour) and zone. Others' locations keep coming while you are inside an instance.
+
 #### Inviting
 "Invite in chat" puts a clickable group link in the chat box. Anyone who gets it in a whisper, Battle.net whisper, party or guild chat can join with one click. Anyone who sees a code can join, so whispers or Battle.net whispers are the safest place to send it.
 
 #### Usage
 - Click the minimap button or type `/mgr` to open the window. Drag the minimap button to move it.
 - `/mgr reset`: put the window and minimap button back where they started.
+- `/mgr test`: turn test mode on or off. Your own guild location shows in the list too, so you can check receiving on your own.
 - Settings marked "(Character)" are stored per character.
 
 #### With other addons
@@ -100,7 +106,7 @@ With "(Character) Share my location with the guild" on (the default), your locat
 - Groups use private chat channels. Each group takes one chat channel slot, and there are 10 at most.
 - Private channels are per faction, so characters of the other faction can't share a group with you.
 - Group locations are only visible between users of addons that speak the same format (MiniGroupRadar, UnrealWorld).
-- Receiving guild members' locations and showing them on the map come in a later version. For now your location is only sent.
+- Showing guild and group members as dots on the world map comes in a later version. For now they are listed in the window.
 
 #### Languages
 Korean and English. Other client languages show English.

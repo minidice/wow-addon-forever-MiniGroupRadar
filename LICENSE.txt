@@ -13,6 +13,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 2. UnrealWorld - code used under the MIT License
 
 The friend-room code (RoomCode.lua, Player.lua and Room.lua) is based on UnrealWorld's Room.lua and Guild.lua.
+The guild location readers in Guild.lua are based on UnrealWorld Guild.lua's READ table.
 The friend-room protocol is UnrealWorld's own, which its author made free for every addon.
 No UnrealWorld art (map, markers, room or guild pictures) is included.
 
