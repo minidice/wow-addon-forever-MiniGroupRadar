@@ -221,4 +221,41 @@ H.Advance(10)
 H.check("blocked_does_nothing", c == nil and err == L.blocked:format("UnrealWorld") and c2 == nil
   and err2 == L.blocked:format("UnrealWorld") and #H.joined == 0 and #H.sent == 0 and #C.Rooms() == 1)
 
+-- review #1: a fast off/on while the client still holds the channel must not end "on" with no channel
+ns, R, C, L, RC = Fresh()
+H.Fire("PLAYER_ENTERING_WORLD")
+code = R.Create(); chan = RC.Chan(code)
+H.channels[chan] = 5
+H.Advance(0.5)
+H.asyncLeave = true
+C.Set("roomJoin", false)
+C.Set("roomJoin", true)
+H.Advance(0.5)
+local reconnected = R.rooms[code].state == "on"
+H.channels[chan] = nil          -- the server confirms the leave
+Notice("YOU_LEFT", chan)
+H.check("fast_toggle_recovers", reconnected and R.List()[1].state == "joining")
+H.asyncLeave = false
+
+-- review #1: leaving a room we were never in leaves no flag behind to eat a later YOU_LEFT
+ns, R, C, L, RC = Fresh()
+code = R.Create(); chan = RC.Chan(code)
+Notice("WRONG_PASSWORD", chan)
+R.Leave(code)
+R.Join(code)
+H.channels[chan] = 5
+H.Advance(0.5)
+H.channels[chan] = nil
+Notice("YOU_LEFT", chan)
+H.check("stale_leave_flag", R.List()[1].state == "joining")
+
+-- review #1: the channel vanished without a notice: noticed on the next tick
+ns, R, C, L, RC = Fresh()
+code = R.Create(); chan = RC.Chan(code)
+H.channels[chan] = 5
+H.Advance(0.5)
+H.channels[chan] = nil
+H.Advance(2.5)
+H.check("on_without_channel_rejoins", R.List()[1].state == "joining")
+
 H.done()

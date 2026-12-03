@@ -128,6 +128,7 @@ end
 local function Start(r)
   wipe(r.members)
   r.tries, r.joinAt = 0, nil
+  leaving[r.chan] = nil   -- (re)joining: a YOU_LEFT from now on is news, not our own leave
   if ChannelNum(r) > 0 then Connected(r) return end
   r.state, r.why = "joining", nil
   TryJoin(r)
@@ -225,7 +226,8 @@ function Room.Leave(code)
   local r = rooms[code]
   if r then
     if r.state == "on" then Send(r, "RB") end
-    leaving[r.chan] = true
+    -- flag only a channel we are in: no YOU_LEFT would ever clear the flag otherwise
+    if ChannelNum(r) > 0 then leaving[r.chan] = true end
     if LeaveChannelByName then pcall(LeaveChannelByName, r.chan) end
     rooms[code] = nil
   end
@@ -379,7 +381,8 @@ local function Heard(prefix, text, channel, sender, target, _, localID, name)
     local at, nm = text:match("^RN\t(%d+)\t(.+)$")
     at, nm = tonumber(at), RC.CleanName(nm)
     local e = Saved(r.code)
-    if e and at and nm and at > (e.nameAt or 0) then
+    -- the server clock is shared: a time from the future would lock the name for good
+    if e and at and nm and at > (e.nameAt or 0) and at <= GetServerTime() + 300 then
       e.name, e.nameAt = nm, at
       Changed()
     end
@@ -612,6 +615,11 @@ local function Step(now, elapsed)
   local gone = false
   for _, r in pairs(rooms) do
     if r.joinAt and now >= r.joinAt then Start(r) end
+    -- the channel went away without a notice we acted on: back to joining
+    if tick and r.state == "on" and ChannelNum(r) <= 0 then
+      r.state, r.tries, r.triedAt, r.helloWanted = "joining", 0, now, nil
+      Changed()
+    end
     if r.state == "joining" then
       if ChannelNum(r) > 0 then
         Connected(r)

@@ -168,6 +168,12 @@ H.check("rn_newest_wins", renamed and C.Rooms()[1].name == "새 방" and R.List(
 Hear("가나 하나", "RN\t" .. (oldAt + 60) .. "\t나쁜|이름\1")
 H.check("rn_name_cleaned", C.Rooms()[1].name == "나쁜이름")
 
+-- review #3: a name time from the future cannot lock the room name
+local nameNow = C.Rooms()[1].name
+local okFuture = pcall(Hear, "가나 하나", "RN\t" .. (H.serverTime + 100000) .. "\t미래 방")
+local okHuge = pcall(Hear, "가나 하나", "RN\t" .. string.rep("9", 40) .. "\t무한 방")
+H.check("rn_future_ignored", okFuture and okHuge and C.Rooms()[1].name == nameNow)
+
 -- goodbye
 H.check("rb_before", R.List()[1].count == 2)
 Hear("가나 하나", "RB")

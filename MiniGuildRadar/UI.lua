@@ -565,11 +565,26 @@ function UI.Open(opts)
 end
 
 -- a room code from a chat link: the window opens with the code typed in; the player presses Join
+-- A room I'm already in opens that room; with no room left to join, the window says so.
 function UI.OpenWithCode(code)
   UI.Open()
-  if not (ns.Room and ns.Room.Pretty and UI.codeEdit) then return end
+  local Room = ns.Room
+  if not (Room and Room.Pretty and Room.List and UI.codeEdit) then return end
+  local list = Room.List() or {}
+  for _, r in ipairs(list) do
+    if r.code == code then
+      UI.statusText, UI.openCode, UI.detailMode = nil, code, nil
+      Layout()
+      return
+    end
+  end
+  if #list >= (Room.MAX or 5) then
+    UI.statusText = L.errMax:format(Room.MAX or 5)
+    Layout()
+    return
+  end
   UI.statusText = nil
-  UI.codeEdit:SetText(ns.Room.Pretty(code))
+  UI.codeEdit:SetText(Room.Pretty(code))
   UI.codeEdit:SetFocus()
   Layout()
 end

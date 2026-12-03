@@ -196,6 +196,20 @@ UI.Close()
 UI.OpenWithCode("23456789ABCDEFGR")
 H.check("open_with_code", UI.frame:IsShown() and UI.codeEdit:GetText() == "PRETTY-23456789ABCDEFGR" and UI.codeEdit:HasFocus())
 
+-- review #2: a link to a room I'm already in opens that room
+UI.codeEdit:SetText("")
+UI.codeEdit:ClearFocus()
+UI.OpenWithCode("OOOO")
+H.check("open_with_code_saved", UI.openCode == "OOOO" and UI.detail:IsShown() and not UI.codeEdit:HasFocus()
+  and UI.codeEdit:GetText() == "")
+
+-- review #2: a link while five rooms are full says so and grabs no focus
+rooms = { Room("A1", "1"), Room("A2", "2"), Room("A3", "3"), Room("A4", "4"), Room("A5", "5") }
+UI.Close()
+UI.OpenWithCode("23456789ABCDEFGR")
+H.check("open_with_code_full", UI.frame:IsShown() and not UI.codeEdit:HasFocus() and UI.status:IsShown()
+  and UI.status:GetText() == L.errMax:format(5))
+
 -- a character that stays out of rooms: rows grey
 rooms = { Room("OFFF", "쉬는방", "off", 0), Room("OOOO", "좋은방", "on", 1) }
 UI.Refresh()

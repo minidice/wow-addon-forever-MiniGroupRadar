@@ -298,9 +298,10 @@ function GetChannelName(name)
   return 0
 end
 function JoinPermanentChannel(name, pass) H.joined[#H.joined + 1] = { name, pass } end
+-- H.asyncLeave: like the real client, the channel stays until the server confirms (the test drops it)
 function LeaveChannelByName(name)
   H.left[#H.left + 1] = name
-  H.channels[name] = nil
+  if not H.asyncLeave then H.channels[name] = nil end
 end
 function GetChannelList()
   local t = {}
