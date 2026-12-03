@@ -124,6 +124,8 @@ local methods = {
   SetTexture = function(self, t) self._texture = t end,
   GetTexture = function(self) return self._texture end,
   SetColorTexture = function(self, r, g, b, a) self._texture = "color" end,
+  SetDesaturated = function(self, v) self._desaturated = v and true or false end,
+  IsDesaturated = function(self) return self._desaturated == true end,
   SetChecked = function(self, v) self._checked = v and true or false end,
   GetChecked = function(self) return self._checked == true end,
   Enable = function(self) self._enabled = true end,

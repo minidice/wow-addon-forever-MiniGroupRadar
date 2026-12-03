@@ -52,11 +52,17 @@ local function SyncCheck(cb)
   end
 end
 
+-- one line per addon that blocks any of the settings, each named once
 local function BlockedReason()
-  local a, b = Core.Blocked("guildShare"), Core.Blocked("guildShow")
-  if a and b and a ~= b then return L.blocked:format(a) .. "\n" .. L.blocked:format(b) end
-  local why = a or b
-  return why and L.blocked:format(why) or nil
+  local lines, seen = {}, {}
+  for _, key in ipairs({ "guildShare", "guildShow", "roomJoin" }) do
+    local why = Core.Blocked(key)
+    if why and not seen[why] then
+      seen[why] = true
+      lines[#lines + 1] = L.blocked:format(why)
+    end
+  end
+  return #lines > 0 and table.concat(lines, "\n") or nil
 end
 
 local function CheckBox(key, text)
@@ -193,6 +199,9 @@ local function CreateDetail()
   local d = CreateFrame("Frame", nil, frame)
   d:SetWidth(INNER - 12)
   d.members = {}
+  d.why = Font(d, "GameFontRedSmall")
+  d.why:SetJustifyH("LEFT")
+  d.why:SetWidth(INNER - 12)
   local half = (INNER - 12 - 4) / 2
   d.inviteBtn = Button(d, L.roomInvite, half)
   d.copyBtn = Button(d, L.roomCopy, half)
@@ -260,6 +269,12 @@ end
 local function LayoutDetail(room)
   local d = UI.detail
   local y = -2
+  d.why:SetShown(room.state == "fail" and room.why ~= nil)
+  if room.state == "fail" and room.why then
+    d.why:SetText(room.why)
+    Place(d.why, 0, y, d)
+    y = y - d.why:GetStringHeight() - 4
+  end
   local list = ns.Room.Members(room.code) or {}
   for i, m in ipairs(list) do
     local line = MemberLine(i)
@@ -366,8 +381,11 @@ local function LayoutRooms(y)
   for i, r in ipairs(list) do
     local row = Row(i)
     row.code = r.code
-    row.dot:SetTexture(DOT[r.state] or DOT.fail)
+    local off = r.state == "off"   -- this character stays out of rooms
+    row.dot:SetTexture(off and DOT.on or DOT[r.state] or DOT.fail)
+    row.dot:SetDesaturated(off)
     row.name:SetText(r.name)
+    if off then row.name:SetTextColor(0.5, 0.5, 0.5) else row.name:SetTextColor(1, 1, 1) end
     row.count:SetText(tostring(r.count or 0))
     Place(row, PAD, y)
     row:Show()
@@ -437,7 +455,7 @@ function Layout()
   Place(UI.settingsToggle, PAD, y)
   y = y - 18
 
-  local checks = { UI.shareCheck, UI.showCheck }
+  local checks = { UI.shareCheck, UI.showCheck, UI.roomCheck }
   for _, cb in ipairs(checks) do
     cb:SetShown(UI.expanded)
     cb.label:SetShown(UI.expanded)
@@ -528,6 +546,7 @@ local function Create()
 
   UI.shareCheck = CheckBox("guildShare", L.optShare)
   UI.showCheck = CheckBox("guildShow", L.optShow)
+  UI.roomCheck = CheckBox("roomJoin", L.optRooms)
   UI.blockedText = Font(frame, "GameFontDisableSmall")
   UI.blockedText:SetJustifyH("LEFT")
   UI.blockedText:SetWidth(W - 2 * PAD - 8)
@@ -542,6 +561,16 @@ function UI.Open(opts)
   UI.expanded = (opts and opts.expanded) and true or false
   UI.showNotice = (opts and opts.notice) and true or false
   frame:Show()
+  Layout()
+end
+
+-- a room code from a chat link: the window opens with the code typed in; the player presses Join
+function UI.OpenWithCode(code)
+  UI.Open()
+  if not (ns.Room and ns.Room.Pretty and UI.codeEdit) then return end
+  UI.statusText = nil
+  UI.codeEdit:SetText(ns.Room.Pretty(code))
+  UI.codeEdit:SetFocus()
   Layout()
 end
 

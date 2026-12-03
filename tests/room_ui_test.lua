@@ -180,4 +180,27 @@ H.check("uw_replaces_room_area", not UI.createBtn:IsShown() and not UI.codeEdit:
   and UI.roomsBlocked:IsShown() and UI.roomsBlocked:GetText() == L.blocked:format("UnrealWorld"))
 H.loaded = {}
 
+-- a failed room says why when opened
+rooms = { Room("FFFF", "망한방", "fail", 0), Room("OOOO", "좋은방", "on", 1) }
+rooms[1].why = "채널 가득"
+members = {}
+ns, UI, C, L = Fresh(true)
+UI.Open()
+H.Click(UI.roomRows[1])
+H.check("fail_reason_shown", UI.detail:IsShown() and UI.detail.why:IsShown() and UI.detail.why:GetText() == "채널 가득")
+H.Click(UI.roomRows[2])
+H.check("fail_reason_hidden_on", UI.detail:IsShown() and not UI.detail.why:IsShown())
+
+-- a room code from a chat link
+UI.Close()
+UI.OpenWithCode("23456789ABCDEFGR")
+H.check("open_with_code", UI.frame:IsShown() and UI.codeEdit:GetText() == "PRETTY-23456789ABCDEFGR" and UI.codeEdit:HasFocus())
+
+-- a character that stays out of rooms: rows grey
+rooms = { Room("OFFF", "쉬는방", "off", 0), Room("OOOO", "좋은방", "on", 1) }
+UI.Refresh()
+local r1, r2 = UI.roomRows[1], UI.roomRows[2]
+H.check("off_rows_grey", (r1.name:GetTextColor()) < 0.7 and r1.dot:IsDesaturated()
+  and (r2.name:GetTextColor()) >= 0.7 and not r2.dot:IsDesaturated())
+
 H.done()

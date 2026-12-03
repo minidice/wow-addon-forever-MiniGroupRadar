@@ -505,6 +505,93 @@ Core.OnLogin(function()
 end)
 
 -- ---------------------------------------------------------------------------
+-- Chat: invites, room codes as links, the game's channel notices and password prompt
+-- ---------------------------------------------------------------------------
+local LINK = "addon:MiniGuildRadar:room:"
+local LINK_COLOR = "|cff80d4ff"
+
+local function OpenChat(text)
+  if ChatFrameUtil and ChatFrameUtil.OpenChat then ChatFrameUtil.OpenChat(text)
+  elseif ChatFrame_OpenChat then ChatFrame_OpenChat(text) end
+end
+
+function Room.Invite(code)
+  OpenChat(L.roomInviteText:format(RC.Pretty(code)))
+end
+
+-- "UW-XXXX-XXXX-XXXX-XXXX" (dashes optional) with a good check character -> a clickable link
+local function Linkify(msg)
+  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) or not msg:find("[Uu][Ww]") then return end
+  local changed = false
+  local out = msg:gsub("[Uu][Ww]%-?(%w%w%w%w)%-?(%w%w%w%w)%-?(%w%w%w%w)%-?(%w%w%w%w)", function(a, b, c, d)
+    local code = RC.Parse(a .. b .. c .. d)
+    if not code then return nil end
+    changed = true
+    return LINK_COLOR .. "|H" .. LINK .. code .. "|h[" .. L.roomLink:format(RC.Pretty(code)) .. "]|h|r"
+  end)
+  if changed then return out end
+end
+Room.Linkify = Linkify
+
+local function OursChannel(name)
+  if type(name) ~= "string" then return false end
+  name = name:upper()
+  for _, e in ipairs(Core.Rooms() or {}) do
+    if type(e.code) == "string" and RC.Chan(e.code) == name then return true end
+  end
+  return false
+end
+
+local AddFilter = (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter) or ChatFrame_AddMessageEventFilter
+if AddFilter then
+  local function Codes(_, _, msg, ...)
+    if Core.Blocked("rooms") then return false end
+    local new = Linkify(msg)
+    if new then return false, new, ... end
+    return false
+  end
+  for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM",
+    "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID",
+    "CHAT_MSG_RAID_LEADER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_GUILD",
+    "CHAT_MSG_OFFICER", "CHAT_MSG_CHANNEL", "CHAT_MSG_COMMUNITIES_CHANNEL" }) do
+    pcall(AddFilter, e, Codes)
+  end
+  -- room channels are hidden plumbing: their join/leave/list notices stay out of chat
+  local function Quiet(_, _, ...)
+    if Core.Blocked("rooms") then return false end
+    return RC.IsRoomChannel((select(9, ...))) and true or false
+  end
+  for _, e in ipairs({ "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER", "CHAT_MSG_CHANNEL_JOIN",
+    "CHAT_MSG_CHANNEL_LEAVE", "CHAT_MSG_CHANNEL_LIST" }) do
+    pcall(AddFilter, e, Quiet)
+  end
+  pcall(AddFilter, "CHAT_MSG_CHANNEL_NOTICE", function(_, _, kind, ...)
+    if kind ~= "WRONG_PASSWORD" or Core.Blocked("rooms") then return false end
+    return OursChannel((select(8, ...)))
+  end)
+end
+
+-- we join with the password ourselves; the game's prompt for it would only confuse
+if StaticPopup_Show and StaticPopup_Hide and hooksecurefunc then
+  hooksecurefunc("StaticPopup_Show", function(which, arg1, _, data)
+    if which ~= "CHAT_CHANNEL_PASSWORD" or Core.Blocked("rooms") then return end
+    if OursChannel(data or arg1) then StaticPopup_Hide("CHAT_CHANNEL_PASSWORD", data) end
+  end)
+end
+
+-- a clicked room link: the popup opens with the code filled in; the player presses Join
+local function LinkClicked(link)
+  if Core.Blocked("rooms") or type(link) ~= "string" or link:sub(1, #LINK) ~= LINK then return end
+  local code = RC.Parse(link:sub(#LINK + 1))
+  if code and ns.UI and ns.UI.OpenWithCode then ns.UI.OpenWithCode(code) end
+end
+if EventRegistry and EventRegistry.RegisterCallback then
+  EventRegistry:RegisterCallback("SetItemRef", function(_, link) LinkClicked(link) end, Room)
+elseif SetItemRef and hooksecurefunc then
+  hooksecurefunc("SetItemRef", function(link) LinkClicked(link) end)
+end
+
+-- ---------------------------------------------------------------------------
 -- Clock: joining, retrying, hello, replies, my position, forgetting members
 -- ---------------------------------------------------------------------------
 local reported = false

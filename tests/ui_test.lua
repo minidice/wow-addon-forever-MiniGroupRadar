@@ -99,4 +99,23 @@ MiniGuildRadarCharDB.guildShow = false
 UI.Refresh()
 H.check("refresh_updates_checks", UI.showCheck:GetChecked() == false)
 
+-- third box: this character joins friend rooms
+ns, UI, C, L = Fresh(nil)
+UI.Open({ expanded = true })
+local roomBox = UI.roomCheck
+local shownChecked = roomBox and roomBox:IsShown() and roomBox:GetChecked() == true and roomBox.label:GetText() == L.optRooms
+if roomBox then H.Click(roomBox) end
+H.check("three_checkboxes", shownChecked and C.Get("roomJoin") == false)
+
+-- UnrealWorld: every box grey, one reason line
+H.loaded = { UnrealWorld = true }
+ns, UI, C, L = Fresh(nil)
+UI.Open({ expanded = true })
+H.check("uw_greys_room_check", UI.roomCheck:IsEnabled() == false and UI.blockedText:GetText() == L.blocked:format("UnrealWorld"))
+H.loaded = { GuildHelper = true, UnrealWorld = true }
+ns, UI, C, L = Fresh(nil)
+UI.Open({ expanded = true })
+H.check("reasons_merged", UI.blockedText:GetText() == L.blocked:format("UnrealWorld"))
+H.loaded = {}
+
 H.done()
