@@ -10,7 +10,13 @@ ns.Room = Room
 
 local PREFIX = "UnrealWorld"
 local MAX_ROOMS = 5
+local TICK = 2
+local SEND_EVERY = 10
+local STILL_EVERY = 60
+local MOVED = 0.002
 local GONE_AFTER = 150
+local FORGET_AFTER = 600
+local SETTLE = 10
 local JOIN_DELAY = 6
 local JOIN_STEP = 1.5
 local JOIN_WAIT = 8
@@ -247,10 +253,14 @@ function Room.SetHide(code, hide)
   Changed()
 end
 
+local function Live(m, now)
+  return now - m.at < GONE_AFTER
+end
+
 local function LiveCount(r)
   local n, now = 0, GetTime()
   for _, m in pairs(r.members) do
-    if now - m.at < GONE_AFTER then n = n + 1 end
+    if Live(m, now) then n = n + 1 end
   end
   return n
 end
@@ -271,16 +281,168 @@ function Room.List()
   return out
 end
 
--- people in a room, me first
+-- ---------------------------------------------------------------------------
+-- My position out
+-- ---------------------------------------------------------------------------
+-- "h" hidden, "i" in an instance, "u" no place, or "map", map, x, y
+local function MyState(e)
+  if (e and e.hide) or P.AppearOffline() then return "h" end
+  if P.InInstance() then return "i" end
+  local m, x, y = P.Here()
+  if not m then return "u" end
+  return "map", m, x, y
+end
+
+local function MyClassLevel()
+  local _, class = UnitClass("player")
+  class = type(class) == "string" and class or ""
+  return class, tonumber(UnitLevel("player")) or 0
+end
+
+-- every 10 s while moving, every 60 s standing still or unchanged, at once when asked (sendNow)
+local function Tick(r)
+  if r.state ~= "on" then return end
+  if r.retryAt and GetTime() < r.retryAt then return end
+  local kind, m, x, y = MyState(Saved(r.code))
+  local now, last = GetTime(), r.last
+  if kind == "map" then
+    local moved = last.kind ~= "map" or m ~= last.map or math.abs(x - last.x) > MOVED or math.abs(y - last.y) > MOVED
+    if not r.sendNow and last.kind == "map" and now - last.at < (moved and SEND_EVERY or STILL_EVERY) then return end
+  elseif not r.sendNow and last.kind == kind and now - last.at < STILL_EVERY then
+    return
+  end
+  local class, level = MyClassLevel()
+  local text
+  if kind == "map" then
+    text = ("R1\t%d\t%.4f\t%.4f\t%s\t%d"):format(m, x, y, class, level)
+  else
+    text = ("R0\t%s\t%d\t%s"):format(class, level, kind)
+  end
+  if Send(r, text) then
+    last.kind, last.map, last.x, last.y, last.at = kind, m, x, y, now
+    r.sendNow = false
+  end
+end
+
+-- ---------------------------------------------------------------------------
+-- Messages in
+-- ---------------------------------------------------------------------------
+local function Member(r, full, class, level)
+  local m = r.members[full]
+  if not m then
+    m = { full = full, short = Ambiguate and Ambiguate(full, "none") or full:match("^[^-]+") }
+    r.members[full] = m
+  end
+  if type(class) == "string" and class ~= "" then m.class = class end
+  m.level = tonumber(level) or m.level or 0
+  return m
+end
+
+local function Announce(m, r)
+  if not (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage) then return end
+  local e = Saved(r.code)
+  DEFAULT_CHAT_FRAME:AddMessage("|cffffd100MiniGuildRadar|r: "
+    .. L.roomJoinedChat:format(m.short or m.full, e and NameOf(e) or ""), 0.5, 0.83, 1)
+end
+
+local function RoomOf(localID, name, target)
+  for _, r in pairs(rooms) do
+    if r.state == "on" then
+      local num = ChannelNum(r)
+      if (num > 0 and tonumber(localID) == num) or (type(name) == "string" and name:upper() == r.chan)
+        or (type(target) == "string" and target:upper() == r.chan) then
+        return r
+      end
+    end
+  end
+end
+
+local function ReplySoon(r)
+  r.replyAt = r.replyAt or (GetTime() + 0.6 + math.random() * 1.6)
+end
+
+local function Heard(prefix, text, channel, sender, target, _, localID, name)
+  if prefix ~= PREFIX or channel ~= "CHANNEL" or type(text) ~= "string" or #text > 255 then return end
+  if issecretvalue and (issecretvalue(text) or issecretvalue(sender)) then return end
+  local r = RoomOf(localID, name, target)
+  if not r then return end
+  local full = P.Full(sender)
+  if not full or P.IsMe(full) then return end
+  local word = text:sub(1, 2)
+  if word == "RB" then
+    if r.members[full] then r.members[full] = nil Changed() end
+    return
+  elseif word == "RH" then
+    ReplySoon(r)
+    return
+  elseif word == "RN" then
+    local at, nm = text:match("^RN\t(%d+)\t(.+)$")
+    at, nm = tonumber(at), RC.CleanName(nm)
+    local e = Saved(r.code)
+    if e and at and nm and at > (e.nameAt or 0) then
+      e.name, e.nameAt = nm, at
+      Changed()
+    end
+    return
+  end
+  local m = r.members[full]
+  local fresh = not m or (GetTime() - m.at > GONE_AFTER)
+  if word == "R1" then
+    local mp, x, y, class, level = text:match("^R1\t(%d+)\t([%d%.]+)\t([%d%.]+)\t(%u*)\t(%d+)")
+    mp, x, y = tonumber(mp), tonumber(x), tonumber(y)
+    if not (mp and x and y) or x <= 0 or y <= 0 or x > 1 or y > 1 then return end
+    m = Member(r, full, class, level)
+    if mp > 0 and mp == math.floor(mp) then
+      m.kind, m.map, m.x, m.y = "map", mp, x, y
+    else
+      m.kind, m.map, m.x, m.y = "unk", nil, nil, nil
+    end
+  elseif word == "R0" then
+    local class, level, w = text:match("^R0\t(%u*)\t(%d+)\t(%a)")
+    if not w then return end
+    m = Member(r, full, class, level)
+    m.kind = (w == "i" and "inst") or (w == "h" and "hid") or "unk"
+    m.map, m.x, m.y = nil, nil, nil
+  else
+    return
+  end
+  m.at = GetTime()
+  if fresh then
+    ReplySoon(r)
+    if r.helloAt and GetTime() - r.helloAt > SETTLE then Announce(m, r) end
+  end
+  Changed()
+end
+Room.Heard = Heard
+
+-- ---------------------------------------------------------------------------
+-- Members
+-- ---------------------------------------------------------------------------
+local STATE_OF = { map = "ok", unk = "ok", inst = "instance", hid = "hidden" }
+
+-- people in a room, me first, then by name; members not heard from for 150 s are left out
+-- { me, name, class, level, zone, state = "ok"|"instance"|"hidden", map, x, y, at }
 function Room.Members(code)
   local e = Saved(code)
   if not e then return {} end
-  local state = "ok"
-  if e.hide or P.AppearOffline() then state = "hidden" elseif P.InInstance() then state = "instance" end
-  local map = state == "ok" and P.Here() or nil
-  local _, class = UnitClass("player")
-  return { { me = true, name = P.Shown(), class = class, level = UnitLevel("player"), state = state,
-    zone = map and P.ZoneName(map) or nil, map = map } }
+  local kind, map, x, y = MyState(e)
+  local class, level = MyClassLevel()
+  local out = { { me = true, name = P.Shown(), class = class, level = level,
+    state = (kind == "h" and "hidden") or (kind == "i" and "instance") or "ok",
+    zone = map and P.ZoneName(map) or nil, map = map, x = x, y = y, at = GetTime() } }
+  local r = rooms[e.code]
+  if not r or not Active() then return out end
+  local now, others = GetTime(), {}
+  for _, m in pairs(r.members) do
+    if Live(m, now) then
+      others[#others + 1] = { name = m.short or m.full, class = m.class, level = m.level,
+        state = STATE_OF[m.kind] or "ok", zone = m.map and P.ZoneName(m.map) or nil,
+        map = m.map, x = m.x, y = m.y, at = m.at }
+    end
+  end
+  table.sort(others, function(a, b) return a.name < b.name end)
+  for _, o in ipairs(others) do out[#out + 1] = o end
+  return out
 end
 
 -- ---------------------------------------------------------------------------
@@ -288,6 +450,7 @@ end
 -- ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
 Room.events = events
+events:RegisterEvent("CHAT_MSG_ADDON")
 events:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE")
 events:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE_USER")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -300,7 +463,9 @@ Room.ByChannel = ByChannel
 
 events:SetScript("OnEvent", function(_, event, ...)
   if Core.Blocked("rooms") then return end
-  if event == "CHAT_MSG_CHANNEL_NOTICE" or event == "CHAT_MSG_CHANNEL_NOTICE_USER" then
+  if event == "CHAT_MSG_ADDON" then
+    if Active() then Heard(...) end
+  elseif event == "CHAT_MSG_CHANNEL_NOTICE" or event == "CHAT_MSG_CHANNEL_NOTICE_USER" then
     local kind = ...
     local base = select(9, ...)
     if type(base) ~= "string" then return end
@@ -340,7 +505,7 @@ Core.OnLogin(function()
 end)
 
 -- ---------------------------------------------------------------------------
--- Clock: joining, retrying, hello
+-- Clock: joining, retrying, hello, replies, my position, forgetting members
 -- ---------------------------------------------------------------------------
 local reported = false
 local function Report(err)
@@ -349,7 +514,15 @@ local function Report(err)
   if geterrorhandler then geterrorhandler()(err) else error(err, 0) end
 end
 
-local function Step(now)
+local tickIn, sweepIn = 0, 5
+local function Step(now, elapsed)
+  tickIn = tickIn - elapsed
+  local tick = tickIn <= 0
+  if tick then tickIn = TICK end
+  sweepIn = sweepIn - elapsed
+  local sweep = sweepIn <= 0
+  if sweep then sweepIn = 5 end
+  local gone = false
   for _, r in pairs(rooms) do
     if r.joinAt and now >= r.joinAt then Start(r) end
     if r.state == "joining" then
@@ -363,15 +536,32 @@ local function Step(now)
     if r.helloWanted and r.state == "on" and now >= (r.retryAt or 0) then
       if Send(r, "RH") then r.helloWanted, r.helloAt = nil, now end
     end
+    if r.replyAt and now >= r.replyAt then
+      r.replyAt = nil
+      r.sendNow = true
+      local e = Saved(r.code)
+      if r.state == "on" and e and e.name and (e.nameAt or 0) > 0 then
+        Send(r, ("RN\t%d\t%s"):format(e.nameAt, e.name))
+      end
+    end
+    if tick or r.sendNow then Tick(r) end
+    if sweep then
+      for full, m in pairs(r.members) do
+        if now - m.at > FORGET_AFTER then r.members[full] = nil gone = true
+        elseif now - m.at > GONE_AFTER and not m.lost then m.lost = true gone = true end
+        if now - m.at <= GONE_AFTER then m.lost = nil end
+      end
+    end
   end
+  if gone then Changed() end
 end
-Room.Step = Step
 
 local clock = CreateFrame("Frame")
 Room.clock = clock
 clock:SetScript("OnUpdate", function(_, elapsed)
-  RC.Stir(elapsed or 0)
+  elapsed = elapsed or 0
+  RC.Stir(elapsed)
   if not Active() then return end
-  local ok, err = pcall(Step, GetTime())
+  local ok, err = pcall(Step, GetTime(), elapsed)
   if not ok then Report(err) end
 end)
