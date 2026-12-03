@@ -640,8 +640,8 @@ function Layout()
     UI.guildEmpty:Hide()
     if geterrorhandler then geterrorhandler()(guildY) end
   end
-  Place(UI.guildSoon, PAD, y)
-  y = y - UI.guildSoon:GetStringHeight() - 4
+  Place(UI.guildMapNote, PAD, y)
+  y = y - UI.guildMapNote:GetStringHeight() - 4
   UI.settingsToggle:SetText((UI.expanded and MINUS or PLUS) .. L.guildSettings)
   Place(UI.settingsToggle, PAD, y)
   y = y - 18
@@ -731,10 +731,10 @@ local function Create()
   UI.guildEmpty:SetJustifyH("LEFT")
   UI.guildEmpty:SetWidth(W - 2 * PAD - 8)
   UI.guildMore = Font(frame, "GameFontDisableSmall")
-  UI.guildSoon = Font(frame, "GameFontDisableSmall")
-  UI.guildSoon:SetJustifyH("LEFT")
-  UI.guildSoon:SetWidth(W - 2 * PAD - 8)
-  UI.guildSoon:SetText(L.guildSoon)
+  UI.guildMapNote = Font(frame, "GameFontDisableSmall")
+  UI.guildMapNote:SetJustifyH("LEFT")
+  UI.guildMapNote:SetWidth(W - 2 * PAD - 8)
+  UI.guildMapNote:SetText(L.guildMapNote)
   UI.settingsToggle = FoldButton(L.guildSettings, function()
     UI.expanded = not UI.expanded
     Layout()

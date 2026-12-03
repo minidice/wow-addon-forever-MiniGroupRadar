@@ -105,3 +105,8 @@ function P.ZoneName(map)
   local ok, info = pcall(C_Map.GetMapInfo, map)
   return ok and type(info) == "table" and info.name or nil
 end
+
+-- Forever names have two parts ("Name Surname"); addons and the roster write the gap as a space or a
+-- hyphen, in any case. NameKey makes those the same; MainName is the first part alone.
+function P.NameKey(name) return (name:lower():gsub("[%s%-]+", " ")) end
+function P.MainName(name) return (name:match("^[^%s%-]+") or name):lower() end

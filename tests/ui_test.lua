@@ -105,7 +105,7 @@ UI.Open()
 local function Y(w) return select(5, w:GetPoint()) end
 H.check("section_headers", UI.groupHeader:IsShown() and UI.groupHeader:GetText() == L.sectionGroup
   and UI.guildHeader:IsShown() and UI.guildHeader:GetText() == L.sectionGuild
-  and UI.guildSoon:IsShown() and UI.guildSoon:GetText() == L.guildSoon)
+  and UI.guildMapNote:IsShown() and UI.guildMapNote:GetText() == L.guildMapNote)
 H.check("sections_in_order", Y(UI.groupHeader) > Y(UI.roomToggle) and Y(UI.roomToggle) > Y(UI.groupSettingsToggle)
   and Y(UI.groupSettingsToggle) > Y(UI.guildHeader) and Y(UI.guildHeader) > Y(UI.settingsToggle)
   and UI.settingsToggle:GetText():find(L.guildSettings, 1, true) and UI.groupSettingsToggle:GetText():find(L.groupSettings, 1, true))

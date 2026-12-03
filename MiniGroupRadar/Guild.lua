@@ -155,8 +155,7 @@ Guild.READ = READ
 
 -- Forever names have two parts (name + surname), written "Name Surname" or "Name-Surname" depending on
 -- where they come from: compare them without case, with a space or hyphen alike
-local function NameKey(name) return (name:lower():gsub("[%s%-]+", " ")) end
-local function MainName(name) return (name:match("^[^%s%-]+") or name):lower() end
+local NameKey, MainName = ns.Player.NameKey, ns.Player.MainName
 
 -- roster entry for a sender: the whole name first, else the main name when only one member has it
 local function RosterOf(name)

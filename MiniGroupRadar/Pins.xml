@@ -1,0 +1,10 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+  <!-- One dot on the world map; MiniGroupRadarPinMixin is in Pins.lua (loaded first). -->
+  <Frame name="MiniGroupRadarPinTemplate" mixin="MiniGroupRadarPinMixin" virtual="true">
+    <Size x="18" y="18"/>
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+    </Scripts>
+  </Frame>
+</Ui>

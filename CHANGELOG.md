@@ -23,6 +23,12 @@
 - "(캐릭터) 길드원 위치 보기"가 켜져 있으면 Forever에서 쓰이는 길드 위치 형식 8가지(UnrealWorld, OpenMap 계열, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship)를 모두 읽어, 창의 길드 부분에 이름(직업 색)과 지역을 보여 줍니다. 최대 10명까지 보이고 나머지는 숫자로 표시됩니다. 인스턴스 안에서도 다른 길드원 위치는 계속 받습니다.
 - `/mgr test`: 테스트 모드. 내 길드 위치도 목록에 보여서 혼자서도 받기가 되는지 확인할 수 있습니다.
 
+**월드맵 표시**
+- 그룹 멤버와 위치를 공유하는 길드원을 게임 기본 월드맵(Leatrix Maps 포함)에 점으로 표시합니다. 지역 지도와 대륙 지도에 보입니다.
+- 점 안은 직업 색, 테두리는 그룹 청록색 / 길드 초록색입니다. 둘 다면 그룹으로 표시합니다.
+- 마우스를 올리면 이름, 레벨과 직업, 지역, 속한 그룹, 길드 위치를 보낸 애드온이 나옵니다.
+- 같은 파티·공격대원은 게임이 이미 표시하므로 따로 찍지 않습니다. 지도가 열려 있는 동안 2초마다 갱신됩니다.
+
 **창과 설정**
 - 미니맵 버튼(드래그로 이동)과 `/mgr` 명령으로 창을 엽니다. `/mgr reset`은 창과 미니맵 버튼 위치를 초기화합니다.
 - 창은 그룹 / 길드 두 부분으로 나뉘고, 각각 설정 접기가 있습니다. 참여한 그룹 목록 외에는 기본으로 접혀 있습니다.
@@ -36,7 +42,7 @@
 - 한국어, 영어. 그 밖의 언어 클라이언트에서는 영어로 표시됩니다.
 
 **아직 없는 것**
-- 길드원과 그룹 멤버를 월드맵에 점으로 표시하는 기능은 다음 버전에서 추가됩니다.
+- 지도 점을 오른쪽 클릭해 귓속말·파티 초대하는 메뉴는 다음 버전에서 추가됩니다.
 
 ### English
 
@@ -57,6 +63,12 @@
 - With "(Character) Show guild members" on, all 8 guild location formats used on Forever (UnrealWorld, OpenMap-compatible, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship) are read, and the window's Guild part lists each member's name (in class colour) and zone. Up to 10 are listed; the rest are counted. Others' locations keep coming while you are inside an instance.
 - `/mgr test`: test mode. Your own guild location shows in the list too, so you can check receiving on your own.
 
+**World map**
+- Group members and guild members sharing their location show as dots on the default world map (also under Leatrix Maps), on zone and continent maps.
+- The dot is the class colour; the ring is teal for groups and green for the guild (group wins when both).
+- Hover a dot for name, level and class, zone, the groups they are in, and the addon their guild location came from.
+- Party and raid members are left out (the game shows them). Dots refresh every 2 s while the map is open.
+
 **Window and settings**
 - Open the window from the minimap button (drag to move) or `/mgr`. `/mgr reset` resets the window and minimap button positions.
 - The window has a Group part and a Guild part, each with its own settings fold. Everything except your joined groups starts collapsed.
@@ -70,4 +82,4 @@
 - Korean and English. Other client languages show English.
 
 **Not yet**
-- Showing guild and group members as dots on the world map comes in a later version.
+- A right-click menu on map dots (whisper, party invite) comes in a later version.

@@ -11,9 +11,9 @@ H = {
   failures = 0,
   count = 0,
 }
-H.ALL = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Room.lua", "Guild.lua", "Minimap.lua", "UI.lua" }
+H.ALL = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Room.lua", "Guild.lua", "Pins.lua", "Minimap.lua", "UI.lua" }
 -- everything but the real Room.lua, for tests that seed a fake ns.Room
-H.NO_ROOM = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Guild.lua", "Minimap.lua", "UI.lua" }
+H.NO_ROOM = { "Locale.lua", "Core.lua", "RoomCode.lua", "Player.lua", "Guild.lua", "Pins.lua", "Minimap.lua", "UI.lua" }
 H.now = 1000
 H.serverTime = 1700000000
 H.rand = 0.5
@@ -272,7 +272,17 @@ end
 C_AddOns = { IsAddOnLoaded = function(name) return H.loaded[name] == true end }
 
 -- the player
-function UnitName() return "추적자", "의문" end
+-- the player is 추적자 의문; other units come from H.units[unit] = { name, surname }
+function UnitName(unit)
+  if unit and unit ~= "player" then
+    local u = H.units and H.units[unit]
+    if u then return u[1], u[2] end
+    return nil
+  end
+  return "추적자", "의문"
+end
+function IsInRaid() return H.raid == true end
+function GetNumGroupMembers() local n = 0 for _ in pairs(H.units or {}) do n = n + 1 end return n end
 function UnitClass() return "사냥꾼", "HUNTER" end
 function UnitLevel() return 20 end
 function UnitGUID() return "Player-1-00000001" end
@@ -289,9 +299,99 @@ C_Map = {
   end,
   GetMapInfo = function(id)
     local n = H.mapNames[id]
-    if n then return { mapID = id, name = n } end
+    if n then return { mapID = id, name = n, mapType = H.mapTypes[id] or 3 } end
+  end,
+  -- H.mapRects[id] = { continent, left, top, right, bottom } in world units
+  GetWorldPosFromMapPos = function(id, pos)
+    local r = H.mapRects[id]
+    if not r then return nil end
+    local x, y = pos:GetXY()
+    return r[1], CreateVector2D(r[2] + x * (r[4] - r[2]), r[3] + y * (r[5] - r[3]))
+  end,
+  GetMapPosFromWorldPos = function(continent, pos, id)
+    -- (like the real call with a map given: it does not check the map is on that continent)
+    local r = H.mapRects[id]
+    if not r then return nil end
+    local wx, wy = pos:GetXY()
+    return id, CreateVector2D((wx - r[2]) / (r[4] - r[2]), (wy - r[3]) / (r[5] - r[3]))
   end,
 }
+H.mapRects, H.mapTypes = {}, {}
+Enum = Enum or {}
+Enum.UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3, Dungeon = 4, Micro = 5, Orphan = 6 }
+function CreateVector2D(x, y) return { x = x, y = y, GetXY = function(v) return v.x, v.y end } end
+function Mixin(obj, ...)
+  for i = 1, select("#", ...) do
+    for k, v in pairs((select(i, ...))) do obj[k] = v end
+  end
+  return obj
+end
+function CreateFromMixins(...) return Mixin({}, ...) end
+LOCALIZED_CLASS_NAMES_MALE = { HUNTER = "사냥꾼", MAGE = "마법사", WARRIOR = "전사" }
+
+-- The world map: a data provider gets OnAdded(map); AcquirePin makes a pin from the template's mixin
+-- (the XML template is not loaded here) and calls OnLoad once and OnAcquired every time.
+MapCanvasDataProviderMixin = {
+  OnAdded = function(self, map) self.owningMap = map end,
+  GetMap = function(self) return self.owningMap end,
+  OnMapChanged = function(self) self:RefreshAllData() end,
+  RefreshAllData = function() end,
+  RemoveAllData = function() end,
+}
+MapCanvasPinMixin = {
+  OnMouseEnter = function() end,
+  OnMouseLeave = function() end,
+  DisableInheritedMotionScriptsWarning = function() return false end,
+  SetPosition = function(self, x, y) self._x, self._y = x, y end,
+  GetPosition = function(self) return self._x, self._y end,
+  UseFrameLevelType = function() end,
+  SetScalingLimits = function() end,
+}
+local function NewWorldMap()
+  local map = H.NewObject("Frame", "WorldMapFrame")
+  map._shown = false
+  map.providers, map.pins = {}, {}
+  map.GetMapID = function() return H.viewMap end
+  map.AddDataProvider = function(self, p) self.providers[#self.providers + 1] = p p:OnAdded(self) end
+  -- like MapCanvasMixin: pins come from a pool (OnLoad once), a new pin must not have set its own
+  -- OnEnter/OnLeave (the map asserts that) and gets OnMouseEnter/OnMouseLeave as those scripts
+  map.free, map.made = {}, 0
+  map.AcquirePin = function(self, template, ...)
+    self.free[template] = self.free[template] or {}
+    local pin = table.remove(self.free[template])
+    if not pin then
+      local mixin = _G[template:gsub("Template$", "Mixin")]
+      pin = Mixin(CreateFrame("Frame", nil, self), mixin)
+      if pin.OnLoad then pin:OnLoad() end
+      self.made = self.made + 1
+      if not pin:DisableInheritedMotionScriptsWarning() then
+        assert(pin:GetScript("OnEnter") == nil, "pin set its own OnEnter")
+        assert(pin:GetScript("OnLeave") == nil, "pin set its own OnLeave")
+      end
+      pin:SetScript("OnEnter", pin.OnMouseEnter)
+      pin:SetScript("OnLeave", pin.OnMouseLeave)
+    end
+    pin.pinTemplate, pin.owningMap = template, self
+    pin:Show()
+    pin:OnAcquired(...)
+    self.pins[#self.pins + 1] = pin
+    return pin
+  end
+  map.RemoveAllPinsByTemplate = function(self, template)
+    for i = #self.pins, 1, -1 do
+      local pin = self.pins[i]
+      if pin.pinTemplate == template then
+        pin:Hide()
+        if pin.OnReleased then pin:OnReleased() end
+        table.remove(self.pins, i)
+        self.free[template] = self.free[template] or {}
+        table.insert(self.free[template], pin)
+      end
+    end
+  end
+  return map
+end
+H.NewWorldMap = NewWorldMap
 
 -- addon messages and chat channels
 C_ChatInfo = {
@@ -378,6 +478,8 @@ function H.Load(files, ns, opts)
     end
   end
   ns = ns or {}
+  WorldMapFrame = NewWorldMap()
+  H.units, H.raid = {}, false
   for _, file in ipairs(files) do
     local chunk = assert(loadfile("MiniGroupRadar/" .. file))
     chunk("MiniGroupRadar", ns)

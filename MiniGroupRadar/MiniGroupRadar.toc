@@ -15,5 +15,7 @@ RoomCode.lua
 Player.lua
 Room.lua
 Guild.lua
+Pins.lua
+Pins.xml
 Minimap.lua
 UI.lua

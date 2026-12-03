@@ -31,7 +31,7 @@ end
 -- nobody sharing yet
 Fresh()
 H.check("guild_empty_text", Shown(UI.guildEmpty) and UI.guildEmpty:GetText() == L.guildNone and Lines() == 0)
-H.check("map_soon_text", Shown(UI.guildSoon) and UI.guildSoon:GetText() == L.guildSoon)
+H.check("map_note_text", Shown(UI.guildMapNote) and UI.guildMapNote:GetText() == L.guildMapNote)
 
 -- people appear as they are heard: name in class colour, zone on the right
 Hear("Bravo", "MAGE")
@@ -46,10 +46,10 @@ H.check("guild_lines_listed", Lines() == 2 and not Shown(UI.guildEmpty)
 for i = 1, 12 do Hear(("Member%02d"):format(i)) end
 H.check("guild_list_capped", Lines() == 10 and Shown(UI.guildMore) and UI.guildMore:GetText() == L.guildMore:format(4))
 
--- the list grows the window, and the "coming soon" line stays below it
-local _, _, _, _, soonY = UI.guildSoon:GetPoint()
+-- the list grows the window, and the map note stays below it
+local _, _, _, _, noteY = UI.guildMapNote:GetPoint()
 local _, _, _, _, moreY = UI.guildMore:GetPoint()
-H.check("soon_below_list", soonY < moreY)
+H.check("note_below_list", noteY < moreY)
 
 -- people who stop sharing go away
 H.Fire("CHAT_MSG_ADDON", "OpenMapLoc", "L0", "GUILD", "Alpha")
@@ -74,7 +74,7 @@ H.check("blocked_no_list", Lines() == 0 and not Shown(UI.guildEmpty) and not Sho
 Fresh()
 G.Members = function() error("boom") end
 local ok = pcall(UI.Refresh)
-H.check("guild_error_isolated", ok and Shown(UI.guildSoon))
+H.check("guild_error_isolated", ok and Shown(UI.guildMapNote))
 
 -- test mode: I am marked
 Fresh()
