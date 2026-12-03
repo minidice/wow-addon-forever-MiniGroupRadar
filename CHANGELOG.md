@@ -21,7 +21,7 @@
 - 움직이는 동안 10초, 서 있으면 60초마다 보냅니다.
 - 인스턴스 안, 배틀넷 오프라인 표시, 공유를 끈 경우에는 보내지 않고, 다른 사람 지도에서 내 위치를 지웁니다.
 - "(캐릭터) 길드원 위치 보기"가 켜져 있으면 Forever에서 쓰이는 길드 위치 형식 8가지(UnrealWorld, OpenMap 계열, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship)를 모두 읽어, 창의 길드 부분에 이름(직업 색)과 지역을 보여 줍니다. 최대 10명까지 보이고 나머지는 숫자로 표시됩니다. 인스턴스 안에서도 다른 길드원 위치는 계속 받습니다.
-- `/mgr test`: 테스트 모드. 내 길드 위치도 목록에 보여서 혼자서도 받기가 되는지 확인할 수 있습니다.
+- `/mgr test`: 테스트 모드. 내 길드 위치와 내 주변의 가상 길드원 3명, 가상 그룹원 1명이 목록과 지도에 나와서 혼자서도 확인할 수 있습니다. 가상 인물은 다른 사람에게 보내지 않습니다.
 
 **월드맵 표시**
 - 그룹 멤버와 위치를 공유하는 길드원을 게임 기본 월드맵(Leatrix Maps 포함)에 점으로 표시합니다. 지역 지도와 대륙 지도에 보입니다.
@@ -31,7 +31,7 @@
 
 **창과 설정**
 - 미니맵 버튼(드래그로 이동)과 `/mgr` 명령으로 창을 엽니다. `/mgr reset`은 창과 미니맵 버튼 위치를 초기화합니다.
-- 창은 그룹 / 길드 두 부분으로 나뉘고, 각각 설정 접기가 있습니다. 참여한 그룹 목록 외에는 기본으로 접혀 있습니다.
+- 창은 그룹 / 길드 두 부분으로 나뉩니다. 제목을 눌러 각 부분을 접을 수 있습니다(기본은 펼침, 캐릭터별로 기억). 그 안의 설정과 그룹 만들기 / 입장은 기본으로 접혀 있습니다.
 - 캐릭터별로 저장되는 설정 앞에는 "(캐릭터)"가 붙습니다.
 
 **다른 애드온과 함께 쓸 때**
@@ -58,7 +58,7 @@
 - Sent every 10 s while you move, every 60 s while you stand still.
 - Not sent inside instances, while appearing offline on Battle.net, or with sharing off; your marker is then removed from others' maps.
 - With "(Character) Show guild members" on, all 8 guild location formats used on Forever (UnrealWorld, OpenMap-compatible, GuildHelper/MapUtils, GuildMapDots, GuildMap, GuildAtlas, GuildCrest, Kinship) are read, and the window's Guild part lists each member's name (in class colour) and zone. Up to 10 are listed; the rest are counted. Others' locations keep coming while you are inside an instance.
-- `/mgr test`: test mode. Your own guild location shows in the list too, so you can check receiving on your own.
+- `/mgr test`: test mode. Your own guild location, 3 made-up guild members and 1 made-up group member near you show in the list and on the map, so you can check things on your own. Nothing made-up is sent.
 
 **World map**
 - Group members and guild members sharing their location show as dots on the default world map (also under Leatrix Maps), on zone and continent maps.
@@ -68,7 +68,7 @@
 
 **Window and settings**
 - Open the window from the minimap button (drag to move) or `/mgr`. `/mgr reset` resets the window and minimap button positions.
-- The window has a Group part and a Guild part, each with its own settings fold. Everything except your joined groups starts collapsed.
+- The window has a Group part and a Guild part; click a part's title to fold it (open by default, remembered per character). The settings and create / join inside start folded.
 - Settings stored per character are marked "(Character)".
 
 **With other addons**

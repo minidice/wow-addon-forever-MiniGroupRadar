@@ -80,6 +80,10 @@ H.check("guild_error_isolated", ok and Shown(UI.guildMapNote))
 Fresh()
 G.SetTest(true)
 H.Fire("CHAT_MSG_ADDON", "OpenMapLoc", "L1\t1429\t0.4\t0.5\tHUNTER\t20", "GUILD", "추적자 의문")
-H.check("test_mode_me_marked", Lines() == 1 and UI.guildLines[1].name:GetText() == "추적자 의문 " .. L.you)
+local marked = 0
+for _, line in ipairs(UI.guildLines) do
+  if line:IsShown() and line.name:GetText() == "추적자 의문 " .. L.you then marked = marked + 1 end
+end
+H.check("test_mode_me_marked", marked == 1)
 
 H.done()

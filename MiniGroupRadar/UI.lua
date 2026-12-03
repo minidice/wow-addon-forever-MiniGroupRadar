@@ -1,4 +1,5 @@
--- The one small popup: rooms on top, a collapsible settings section with two check boxes below.
+-- The one small popup: a group part (rooms, group settings) above a guild part (guild list, guild
+-- settings); each part folds away by its header.
 -- Opened from the minimap button or /mgr. No Interface Options panel.
 local _, ns = ...
 local Core, L = ns.Core, ns.L
@@ -209,11 +210,11 @@ local function MemberLine(i)
 end
 
 -- "+ text" / "- text" heading that opens and closes a section
-local function FoldButton(text, onClick, parent, width)
+local function FoldButton(text, onClick, parent, width, font, highlight)
   local b = CreateFrame("Button", nil, parent or frame)
   b:SetSize(width or (W - 2 * PAD), 16)
-  b:SetNormalFontObject(GameFontNormalSmall)
-  b:SetHighlightFontObject(GameFontHighlightSmall)
+  b:SetNormalFontObject(font or GameFontNormalSmall)
+  b:SetHighlightFontObject(highlight or GameFontHighlightSmall)
   b:SetScript("OnClick", onClick)
   b:SetText(PLUS .. text)   -- the button's font string exists only after SetText
   local fs = b:GetFontString()
@@ -598,20 +599,23 @@ function Layout()
     y = y - 24
   end
 
-  -- ---- group ----
+  -- ---- group ---- (the header folds the whole part away)
+  local groupShown = not Core.Get("foldGroup")
+  UI.groupHeader:SetText((groupShown and MINUS or PLUS) .. L.sectionGroup)
   Place(UI.groupHeader, PAD, y)
   y = y - 16
   -- a Room bug must not take the rest of the window down with it
-  local ok, roomsY = pcall(LayoutRooms, y)
-  if ok then
+  local ok, roomsY = true, y
+  if groupShown then ok, roomsY = pcall(LayoutRooms, y) end
+  if ok and groupShown then
     y = roomsY
   else
     HideRoomWidgets()
     UI.roomsBlocked:Hide()
-    if geterrorhandler then geterrorhandler()(roomsY) end
+    if not ok and geterrorhandler then geterrorhandler()(roomsY) end
   end
   -- group settings (gone while another addon does the rooms: the reason stands in their place)
-  local groupOn = not Core.Blocked("rooms")
+  local groupOn = groupShown and not Core.Blocked("rooms")
   local groupOpen = groupOn and UI.groupExpanded and true or false
   UI.groupSettingsToggle:SetShown(groupOn)
   UI.roomCheck:SetShown(groupOpen)
@@ -629,31 +633,39 @@ function Layout()
   UI.divider:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, y - 4)
   UI.divider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, y - 4)
   y = y - 10
+  local guildShown = not Core.Get("foldGuild")
+  UI.guildHeader:SetText((guildShown and MINUS or PLUS) .. L.sectionGuild)
   Place(UI.guildHeader, PAD, y)
   y = y - 16
-  local okG, guildY = pcall(LayoutGuild, y)
-  if okG then
+  local okG, guildY = true, y
+  if guildShown then okG, guildY = pcall(LayoutGuild, y) end
+  if okG and guildShown then
     y = guildY
   else
     for _, line in ipairs(UI.guildLines) do line:Hide() end
     UI.guildMore:Hide()
     UI.guildEmpty:Hide()
-    if geterrorhandler then geterrorhandler()(guildY) end
+    if not okG and geterrorhandler then geterrorhandler()(guildY) end
   end
-  Place(UI.guildMapNote, PAD, y)
-  y = y - UI.guildMapNote:GetStringHeight() - 4
-  UI.settingsToggle:SetText((UI.expanded and MINUS or PLUS) .. L.guildSettings)
-  Place(UI.settingsToggle, PAD, y)
-  y = y - 18
+  UI.guildMapNote:SetShown(guildShown)
+  UI.settingsToggle:SetShown(guildShown)
+  if guildShown then
+    Place(UI.guildMapNote, PAD, y)
+    y = y - UI.guildMapNote:GetStringHeight() - 4
+    UI.settingsToggle:SetText((UI.expanded and MINUS or PLUS) .. L.guildSettings)
+    Place(UI.settingsToggle, PAD, y)
+    y = y - 18
+  end
 
   local checks = { UI.shareCheck, UI.showCheck }
+  local guildOpen = guildShown and UI.expanded
   for _, cb in ipairs(checks) do
-    cb:SetShown(UI.expanded)
-    cb.label:SetShown(UI.expanded)
+    cb:SetShown(guildOpen)
+    cb.label:SetShown(guildOpen)
   end
-  local reason = UI.expanded and BlockedReason()
+  local reason = guildOpen and BlockedReason()
   UI.blockedText:SetShown(reason and true or false)
-  if UI.expanded then
+  if guildOpen then
     for _, cb in ipairs(checks) do
       SyncCheck(cb)
       PlaceCheck(cb)
@@ -711,8 +723,10 @@ local function Create()
   UI.notice:SetWordWrap(true)
 
   -- group section: rooms, create / join, group settings
-  UI.groupHeader = Font(frame, "GameFontNormal")
-  UI.groupHeader:SetText(L.sectionGroup)
+  UI.groupHeader = FoldButton(L.sectionGroup, function()
+    Core.Set("foldGroup", not Core.Get("foldGroup"))
+    Layout()
+  end, frame, nil, GameFontNormal, GameFontHighlight)
   CreateRoomWidgets()
   UI.groupSettingsToggle = FoldButton(L.groupSettings, function()
     UI.groupExpanded = not UI.groupExpanded
@@ -725,8 +739,10 @@ local function Create()
   UI.divider:SetHeight(1)
 
   -- guild section: guild settings
-  UI.guildHeader = Font(frame, "GameFontNormal")
-  UI.guildHeader:SetText(L.sectionGuild)
+  UI.guildHeader = FoldButton(L.sectionGuild, function()
+    Core.Set("foldGuild", not Core.Get("foldGuild"))
+    Layout()
+  end, frame, nil, GameFontNormal, GameFontHighlight)
   UI.guildEmpty = Font(frame, "GameFontDisableSmall")
   UI.guildEmpty:SetJustifyH("LEFT")
   UI.guildEmpty:SetWidth(W - 2 * PAD - 8)

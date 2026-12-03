@@ -103,12 +103,29 @@ H.check("refresh_updates_checks", UI.showCheck:GetChecked() == false)
 ns, UI, C, L = Fresh(nil)
 UI.Open()
 local function Y(w) return select(5, w:GetPoint()) end
-H.check("section_headers", UI.groupHeader:IsShown() and UI.groupHeader:GetText() == L.sectionGroup
-  and UI.guildHeader:IsShown() and UI.guildHeader:GetText() == L.sectionGuild
+H.check("section_headers", UI.groupHeader:IsShown() and UI.groupHeader:GetText():find(L.sectionGroup, 1, true)
+  and UI.guildHeader:IsShown() and UI.guildHeader:GetText():find(L.sectionGuild, 1, true)
   and UI.guildMapNote:IsShown() and UI.guildMapNote:GetText() == L.guildMapNote)
 H.check("sections_in_order", Y(UI.groupHeader) > Y(UI.roomToggle) and Y(UI.roomToggle) > Y(UI.groupSettingsToggle)
   and Y(UI.groupSettingsToggle) > Y(UI.guildHeader) and Y(UI.guildHeader) > Y(UI.settingsToggle)
   and UI.settingsToggle:GetText():find(L.guildSettings, 1, true) and UI.groupSettingsToggle:GetText():find(L.groupSettings, 1, true))
+
+-- each section folds by its header: open by default, and stays as left (per character)
+H.check("sections_open_by_default", UI.roomToggle:IsShown() and UI.guildMapNote:IsShown() and UI.settingsToggle:IsShown())
+local openH = UI.frame:GetHeight()
+H.Click(UI.groupHeader)
+H.check("group_folds", not UI.roomToggle:IsShown() and not UI.groupSettingsToggle:IsShown() and not UI.roomCheck:IsShown()
+  and UI.groupHeader:IsShown() and UI.guildHeader:IsShown() and UI.guildMapNote:IsShown()
+  and Y(UI.guildHeader) > -80 and UI.frame:GetHeight() < openH)
+H.Click(UI.guildHeader)
+H.check("guild_folds", not UI.guildMapNote:IsShown() and not UI.settingsToggle:IsShown() and not UI.guildEmpty:IsShown()
+  and not UI.shareCheck:IsShown() and UI.guildHeader:IsShown())
+UI.Close(); UI.Open()
+H.check("folds_remembered", not UI.roomToggle:IsShown() and not UI.guildMapNote:IsShown()
+  and C.Get("foldGroup") == true and C.Get("foldGuild") == true)
+H.Click(UI.groupHeader)
+H.Click(UI.guildHeader)
+H.check("sections_unfold", UI.roomToggle:IsShown() and UI.guildMapNote:IsShown() and UI.frame:GetHeight() == openH)
 
 -- group settings: "(character) group offline", unchecked by default, closed by default
 H.check("group_settings_collapsed", not UI.roomCheck:IsShown() and not UI.shareCheck:IsShown())

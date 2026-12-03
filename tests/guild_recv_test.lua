@@ -193,8 +193,8 @@ Fresh()
 SlashCmdList.MINIGROUPRADAR("test")
 H.check("test_mode_on", G.test == true and H.printed[#H.printed]:find(L.testOn, 1, true))
 Hear("OpenMapLoc", "L1\t1429\t0.5\t0.5\tHUNTER\t20", "추적자 의문")
-m = G.Members()[1]
-H.check("test_mode_shows_me", #G.Members() == 1 and m.me == true and m.name == "추적자 의문" and m.class == "HUNTER")
+m = Find("추적자 의문")
+H.check("test_mode_shows_me", m and m.me == true and m.class == "HUNTER" and #G.Members() == 4)   -- me + 3 made-up
 SlashCmdList.MINIGROUPRADAR("test")
 H.check("test_mode_off", G.test == false and #G.Members() == 0 and H.printed[#H.printed]:find(L.testOff, 1, true))
 

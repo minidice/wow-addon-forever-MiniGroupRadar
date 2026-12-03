@@ -5,7 +5,7 @@
 -- Receiving: every guild location format used on Forever; the parser table is based on UnrealWorld
 -- Guild.lua's READ table (MIT, Copyright (c) 2026 rikitikitavyy - see LICENSE.txt), plus class/level and Kinship.
 local _, ns = ...
-local Core, P = ns.Core, ns.Player
+local Core, P, L = ns.Core, ns.Player, ns.L
 
 local Guild = {}
 ns.Guild = Guild
@@ -237,10 +237,31 @@ function Guild.Members()
   return out
 end
 
+-- /mgr test: made-up guild members around me, so one person can see the list and the map dots work.
+-- Read locally through three of the real formats; nothing made-up is ever sent.
+local function Around(x, dx) return math.min(0.99, math.max(0.01, x + dx)) end
+local function FakeNames() return { L.testMage, L.testWarrior, L.testHunter } end
+
+local function HearFakes()
+  if not Guild.test then return end
+  local map, x, y = P.Here()
+  if not map then return end
+  Heard("OpenMapLoc", ("L1	%d	%.4f	%.4f	MAGE	30"):format(map, Around(x, 0.04), Around(y, 0.02)), "GUILD", L.testMage)
+  Heard("MapUtils", ("G%d:%d:%d:WARRIOR:44:MiniGroupRadar:0:Alliance"):format(map,
+    math.floor(Around(x, -0.03) * 10000 + 0.5), math.floor(Around(y, 0.04) * 10000 + 0.5)), "GUILD", L.testWarrior)
+  Heard("GCF1", ("1~POS~0~%d~%.4f~%.4f~HUNTER~25~1"):format(map, Around(x, 0.02), Around(y, -0.05)), "GUILD", L.testHunter)
+end
+
 function Guild.SetTest(on)
   Guild.test = on and true or false
-  if not Guild.test then
+  if Guild.test then
+    HearFakes()
+  else
     for full, m in pairs(live) do if m.me then live[full] = nil end end
+    for _, name in ipairs(FakeNames()) do
+      local full = P.Full(name)
+      if full then live[full] = nil end
+    end
   end
   Changed()
 end
@@ -305,5 +326,6 @@ clock:SetScript("OnUpdate", function(_, elapsed)
   if tickIn > 0 then return end
   tickIn = TICK
   Safe(Guild.Tick, false)
+  Safe(HearFakes)
   Safe(Sweep)
 end)

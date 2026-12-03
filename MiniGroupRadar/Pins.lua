@@ -87,6 +87,15 @@ function Pins.People()
       end
     end
   end
+  -- /mgr test: one made-up group member near me (shown here only, never sent)
+  if test and not Core.Blocked("rooms") then
+    local map, x, y = Player.Here()
+    if map then
+      local function Around(v, d) return math.min(0.99, math.max(0.01, v + d)) end
+      Add({ name = L.testGroupie, class = "PALADIN", level = 20, zone = Player.ZoneName(map),
+        map = map, x = Around(x, -0.04), y = Around(y, -0.03) }, "group", L.testGroupName)
+    end
+  end
   if ns.Guild then
     for _, m in ipairs(ns.Guild.Members()) do Add(m, "guild", nil, m.src) end
   end

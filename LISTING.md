@@ -47,7 +47,8 @@ UnrealWorld의 친구 방은 파티가 아니어도 위치를 보여 주지만, 
 #### 사용법
 - 미니맵 버튼을 클릭하거나 `/mgr`을 입력하면 창이 열립니다. 미니맵 버튼은 드래그해서 옮길 수 있습니다.
 - `/mgr reset`: 창과 미니맵 버튼 위치를 처음으로 되돌립니다.
-- `/mgr test`: 테스트 모드를 켜고 끕니다. 내 길드 위치도 목록에 보여서 혼자서도 받기가 되는지 확인할 수 있습니다.
+- `/mgr test`: 테스트 모드를 켜고 끕니다. 내 길드 위치와 내 주변의 가상 길드원·그룹원이 목록과 지도에 나와서 혼자서도 확인할 수 있습니다. 가상 인물은 다른 사람에게 보내지 않습니다.
+- 창의 "그룹", "길드" 제목을 누르면 그 부분을 접고 펼 수 있습니다.
 - 앞에 "(캐릭터)"가 붙은 설정은 캐릭터마다 따로 저장됩니다.
 
 #### 다른 애드온과 함께 쓸 때
@@ -100,7 +101,8 @@ Group members and guild members sharing their location show as dots on the defau
 #### Usage
 - Click the minimap button or type `/mgr` to open the window. Drag the minimap button to move it.
 - `/mgr reset`: put the window and minimap button back where they started.
-- `/mgr test`: turn test mode on or off. Your own guild location shows in the list too, so you can check receiving on your own.
+- `/mgr test`: turn test mode on or off. Your own guild location and made-up guild and group members near you show in the list and on the map, so you can check things on your own. Nothing made-up is sent.
+- Click the window's "Group" or "Guild" title to fold that part away or open it again.
 - Settings marked "(Character)" are stored per character.
 
 #### With other addons
