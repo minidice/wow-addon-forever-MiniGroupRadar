@@ -116,6 +116,24 @@ Hear("UnrealWorld", "P1\t1411\t0.1000\t0.2000", "Unreal")
 m = Find("Unreal")
 H.check("roster_fills_class", m and m.class == "SHAMAN" and m.level == 44)
 
+-- Forever names have two parts (name + surname); the roster and the sender may write them differently
+Fresh({ roster = {
+  { name = "Alpha-Beta", class = "MAGE", level = 30 },        -- roster with a hyphen, sender with a space
+  { name = "Solo", class = "WARRIOR", level = 31 },           -- roster with the main name only
+  { name = "Twin-One", class = "MAGE", level = 32 },          -- two people share a main name
+  { name = "Twin-Two", class = "HUNTER", level = 33 },
+  { name = "Exact Name", class = "HUNTER", level = 34 },
+} })
+H.Fire("GUILD_ROSTER_UPDATE")
+Hear("UnrealWorld", "P1\t1411\t0.1\t0.2", "Alpha Beta")
+Hear("UnrealWorld", "P1\t1411\t0.1\t0.2", "Solo Surname")
+Hear("UnrealWorld", "P1\t1411\t0.1\t0.2", "Twin")
+Hear("UnrealWorld", "P1\t1411\t0.1\t0.2", "exact name")
+H.check("roster_space_or_hyphen", Find("Alpha Beta").class == "MAGE" and Find("Alpha Beta").level == 30)
+H.check("roster_main_name_only", Find("Solo Surname").class == "WARRIOR")
+H.check("roster_shared_main_name_left_blank", Find("Twin").class == nil)
+H.check("roster_case_ignored", Find("exact name").class == "HUNTER")
+
 -- inside an instance I still see the others
 H.state.inInstance = true
 H.Advance(2)

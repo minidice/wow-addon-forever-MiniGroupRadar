@@ -69,7 +69,8 @@ local GONE_AFTER = 150   -- a person not heard from for this long is dropped
 local KIN_PARTS, KIN_WAIT = 30, 30
 
 local live = {}     -- full name -> { full, short, me, map, x, y, class, level, at, src }
-local roster = {}   -- full name -> { class, level }
+local roster = {}   -- name key -> { class, level } (see NameKey)
+local rosterMain = {}   -- main name -> { class, level }, or false when two members share it
 local kin = {}      -- Kinship long messages being put together: "sender#id" -> { total, count, parts, at }
 Guild.test = false  -- /mgr test: my own echo shows too (this session only)
 
@@ -152,6 +153,17 @@ local READ = {
 }
 Guild.READ = READ
 
+-- Forever names have two parts (name + surname), written "Name Surname" or "Name-Surname" depending on
+-- where they come from: compare them without case, with a space or hyphen alike
+local function NameKey(name) return (name:lower():gsub("[%s%-]+", " ")) end
+local function MainName(name) return (name:match("^[^%s%-]+") or name):lower() end
+
+-- roster entry for a sender: the whole name first, else the main name when only one member has it
+local function RosterOf(name)
+  if type(name) ~= "string" then return nil end
+  return roster[NameKey(name)] or rosterMain[MainName(name)] or nil
+end
+
 local function Reading()
   return Core.Get("guildShow") == true and not Core.Blocked("guildShow")
 end
@@ -171,10 +183,10 @@ local function Heard(prefix, text, channel, sender)
   end
   if type(map) ~= "number" or type(x) ~= "number" or type(y) ~= "number" or x ~= x or y ~= y
     or x <= 0 or y <= 0 or x > 1 or y > 1 then return end
-  local r = roster[full] or {}
+  local r = RosterOf(sender) or {}
   local old = live[full]
   local m = {
-    full = full, me = me or nil, short = Ambiguate and Ambiguate(full, "none") or full:match("^[^-]+"),
+    full = full, sender = sender, me = me or nil, short = Ambiguate and Ambiguate(full, "none") or full:match("^[^-]+"),
     map = map, x = x, y = y, class = class or r.class, level = level or r.level, at = GetTime(), src = prefix,
   }
   live[full] = m
@@ -183,17 +195,21 @@ local function Heard(prefix, text, channel, sender)
 end
 
 local function ReadRoster()
-  roster = {}
+  roster, rosterMain = {}, {}
   if not Reading() or not (GetNumGuildMembers and GetGuildRosterInfo) then return end
   local n = tonumber((GetNumGuildMembers())) or 0
   for i = 1, n do
     local ok, name, _, _, level, _, _, _, _, _, _, class = pcall(GetGuildRosterInfo, i)
-    local full = ok and P.Full(name)
-    if full then roster[full] = { class = Class(class), level = tonumber(level) } end
+    if ok and type(name) == "string" and name ~= "" then
+      local r = { class = Class(class), level = tonumber(level) }
+      roster[NameKey(name)] = r
+      local main = MainName(name)
+      if rosterMain[main] == nil then rosterMain[main] = r else rosterMain[main] = false end
+    end
   end
   local filled = false
-  for full, m in pairs(live) do
-    local r = roster[full]
+  for _, m in pairs(live) do
+    local r = RosterOf(m.sender)
     if r and ((not m.class and r.class) or (not m.level and r.level)) then
       m.class, m.level = m.class or r.class, m.level or r.level
       filled = true
