@@ -91,6 +91,9 @@ local dot = pinG.dot._vertex
 H.check("pin_class_colour", Near(dot[1], RAID_CLASS_COLORS.MAGE.r) and Near(dot[3], RAID_CLASS_COLORS.MAGE.b))
 local pinE
 for _, pin in ipairs(pins) do if pin.data.name == "Epsilon" then pinE = pin end end
+-- calm, toned-down rings (no neon): no channel near full brightness
+local function Calm(v) return v[1] <= 0.8 and v[2] <= 0.8 and v[3] <= 0.8 end
+H.check("ring_colours_calm", Calm(pinG.ring._vertex) and Calm(pinE.ring._vertex))
 H.check("ring_by_kind", pinG.ring._vertex[3] > pinG.ring._vertex[1] and pinE.ring._vertex[2] > pinE.ring._vertex[3])
 
 -- the tooltip

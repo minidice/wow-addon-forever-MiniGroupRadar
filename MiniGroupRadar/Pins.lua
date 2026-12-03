@@ -10,7 +10,7 @@ ns.Pins = Pins
 local TEMPLATE = "MiniGroupRadarPinTemplate"
 local REFRESH = 2   -- seconds between redraws while the map is open (people move)
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"   -- a built-in white disc
-local RING = { group = { 0.2, 0.9, 1 }, guild = { 0.25, 1, 0.25 } }  -- bright teal / guild-chat green
+local RING = { group = { 0.33, 0.66, 0.76 }, guild = { 0.44, 0.7, 0.44 } }  -- muted steel teal / sage green
 local SOURCE = {
   UnrealWorld = "srcUnrealWorld", OpenMapLoc = "srcOpenMapLoc", MapUtils = "srcMapUtils", GMD1 = "srcGMD1",
   GuildMapEx1 = "srcGuildMapEx1", GQHMAP = "srcGQHMAP", GCF1 = "srcGCF1", Kinship = "srcKinship",
